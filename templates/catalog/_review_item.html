@@ -1,0 +1,5 @@
+<li data-review-id="{{ r.pk }}">
+  <strong>{{ r.user.username }}</strong> — {{ r.rating }}/5
+  {% if verified %}<span class="badge">Перевірена купівля</span>{% endif %}
+  <p>{{ r.text }}</p>
+</li>

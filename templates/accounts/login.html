@@ -1,28 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Увійти — Relikt{% endblock %}
 {% block content %}
-<section class="auth-panel">
-  <p class="hero-kicker">Кабінет</p>
-  <h1>Увійти</h1>
-  <p class="auth-lead">Демо: <code>buyer</code> / <code>relikt123</code></p>
-  <form method="post" class="auth-form" novalidate>
-    {% csrf_token %}
-    {% if form.non_field_errors %}
-      <div class="form-errors">{{ form.non_field_errors }}</div>
-    {% endif %}
-    {% for field in form %}
-      <label>
-        <span>{{ field.label }}</span>
-        {{ field }}
-        {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
-      </label>
-    {% endfor %}
-    <button class="btn btn-primary" type="submit">Увійти</button>
-  </form>
-  <p class="auth-links">
-    <a href="{% url 'register' %}">Реєстрація</a>
-    ·
-    <a href="{% url 'password_reset' %}">Забули пароль?</a>
-  </p>
+<section class="container">
+  <div class="auth-panel">
+    <p class="eyebrow">Кабінет</p>
+    <h1>Увійти</h1>
+    <p class="auth-lead">Демо: <code>buyer</code> / <code>relikt123</code></p>
+    <form method="post" class="auth-form" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+      {% for field in form %}
+        <label>
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+        </label>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Увійти</button>
+    </form>
+    <p class="auth-links">
+      <a href="{% url 'register' %}">Реєстрація</a>
+      ·
+      <a href="{% url 'password_reset' %}">Забули пароль?</a>
+    </p>
+  </div>
 </section>
 {% endblock %}

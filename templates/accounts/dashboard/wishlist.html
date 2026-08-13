@@ -1,0 +1,22 @@
+{% extends "accounts/dashboard/base.html" %}
+{% block title %}Обране — Relikt{% endblock %}
+{% block dash_content %}
+  <p class="eyebrow">Обране</p>
+  <h1>Збережені лоти</h1>
+  <div class="grid">
+    {% for item in items %}
+      <article class="lot">
+        <p class="meta">{{ item.product.category.name }} · {{ item.product.brand }}</p>
+        <h3><a href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a></h3>
+        <p class="price">{{ item.product.price }} ₴</p>
+        <form method="post" action="{% url 'catalog-wishlist' item.product.slug %}" data-wishlist-form>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'account-wishlist' %}">
+          <button class="btn btn-ghost" type="submit">Прибрати</button>
+        </form>
+      </article>
+    {% empty %}
+      <p class="empty">Поки порожньо.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

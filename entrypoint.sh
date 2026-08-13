@@ -3,7 +3,7 @@ set -e
 
 echo "Waiting for Postgres..."
 python - <<'PY'
-import os, time
+import os, sys, time
 import psycopg
 
 dsn = os.environ.get("DATABASE_URL")
@@ -23,14 +23,24 @@ for i in range(60):
         print("Postgres is ready")
         break
     except Exception as exc:
-        print(f"  attempt {i + 1}: {exc}")
+        print(f"  attempt {i + 1}: {exc}", flush=True)
         time.sleep(2)
 else:
-    raise SystemExit("Postgres not available")
+    print("FATAL: Postgres not available after 60 attempts", file=sys.stderr)
+    raise SystemExit(1)
 PY
 
-python manage.py migrate --noinput
+echo "Applying migrations..."
+if ! python manage.py migrate --noinput; then
+  echo "FATAL: migrate failed — refusing to start server" >&2
+  exit 1
+fi
+
+echo "Seeding demo data..."
 python manage.py seed
+
+echo "Collecting static files..."
 python manage.py collectstatic --noinput
 
+echo "Starting gunicorn..."
 exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2

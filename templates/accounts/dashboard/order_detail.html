@@ -1,0 +1,16 @@
+{% extends "accounts/dashboard/base.html" %}
+{% block title %}Замовлення #{{ order.pk }} — Relikt{% endblock %}
+{% block dash_content %}
+  <p class="eyebrow">Замовлення</p>
+  <h1>#{{ order.pk }}</h1>
+  <p class="meta">{{ order.created_at|date:"d.m.Y H:i" }} · {{ order.get_status_display }}</p>
+  <ul class="order-items">
+    {% for item in order.items.all %}
+      <li>
+        <a href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a>
+        × {{ item.quantity }} — {{ item.unit_price }} ₴
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="price price-lg">Разом: {{ order.total }} ₴</p>
+{% endblock %}

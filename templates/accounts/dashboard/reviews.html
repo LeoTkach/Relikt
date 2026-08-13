@@ -1,0 +1,23 @@
+{% extends "accounts/dashboard/base.html" %}
+{% block title %}Відгуки — Relikt{% endblock %}
+{% block dash_content %}
+  <p class="eyebrow">Відгуки</p>
+  <h1>Ваші відгуки</h1>
+  <ul class="reviews">
+    {% for r in reviews %}
+      <li>
+        <strong><a href="{% url 'catalog-detail' r.product.slug %}">{{ r.product.name }}</a></strong>
+        — {{ r.rating }}/5
+        <span class="badge">Перевірена купівля</span>
+        <p>{{ r.text }}</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="review_id" value="{{ r.pk }}">
+          <button class="btn btn-ghost" name="action" value="delete" type="submit">Видалити</button>
+        </form>
+      </li>
+    {% empty %}
+      <li class="empty">Відгуків ще немає. Вони доступні після покупки лоту.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

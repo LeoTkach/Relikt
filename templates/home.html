@@ -1,98 +1,130 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Relikt — майстерня вінтажних годинників{% endblock %}
+{% block title %}{% if site and site.hero_title %}{{ site.hero_title }} — Relikt{% else %}Relikt{% endif %}{% endblock %}
 {% block body_class %}page-home{% endblock %}
 {% block content %}
-<section class="hero hero-home" aria-label="Ательє">
-  <div class="hero-copy">
-    <p class="hero-kicker">З верстата майстра</p>
-    <h1>Механізми, відновлені вручну</h1>
-    <p>Відібрані лоти з перевіреним ходом — механіка, кишенькові, військові інструменти й класичний кварц.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="{% url 'catalog-list' %}">Дивитись лоти</a>
-      <a class="btn btn-ghost" href="#atelier">Про майстерню</a>
-    </div>
-  </div>
-  <div class="hero-stage" aria-hidden="true">
-    <div class="watch-3d">
-      <div class="watch-case">
-        <div class="watch-bezel"></div>
-        <div class="watch-dial">
-          <span class="mark m12"></span>
-          <span class="mark m3"></span>
-          <span class="mark m6"></span>
-          <span class="mark m9"></span>
-          <div class="hand hour"></div>
-          <div class="hand minute"></div>
-          <div class="hand second"></div>
-          <div class="pivot"></div>
-        </div>
+<section class="hero" aria-label="Ательє">
+  <div class="container hero-home">
+    <div class="hero-copy">
+      {% if site and site.hero_kicker %}<p class="hero-kicker">{{ site.hero_kicker }}</p>{% endif %}
+      {% if site and site.hero_title %}<h1>{{ site.hero_title }}</h1>{% endif %}
+      {% if site and site.hero_lead %}<p>{{ site.hero_lead }}</p>{% endif %}
+      <div class="hero-actions">
+        {% if site and site.hero_cta_primary %}
+          <a class="btn btn-primary" href="{% url 'catalog-list' %}">{{ site.hero_cta_primary }}</a>
+        {% endif %}
+        {% if site and site.hero_cta_secondary %}
+          <a class="btn btn-ghost" href="#atelier">{{ site.hero_cta_secondary }}</a>
+        {% endif %}
       </div>
-      <div class="watch-strap top"></div>
-      <div class="watch-strap bottom"></div>
     </div>
-    <img class="watch-fallback" src="{% static 'img/watch-fallback.svg' %}" alt="" width="280" height="320">
+    <div class="hero-stage">{% include "partials/watch.html" %}</div>
   </div>
 </section>
+
+{% if landing_stats %}
+<section class="section">
+  <div class="container stat-grid">
+    <article class="stat-card"><p class="meta">Лоти</p><p class="stat-value">{{ landing_stats.lots_count }}</p></article>
+    <article class="stat-card"><p class="meta">Категорії</p><p class="stat-value">{{ landing_stats.categories_count }}</p></article>
+    <article class="stat-card"><p class="meta">Замовлення</p><p class="stat-value">{{ landing_stats.orders_count }}</p></article>
+    <article class="stat-card"><p class="meta">Сер. оцінка</p><p class="stat-value">{% if landing_stats.reviews_avg %}{{ landing_stats.reviews_avg }}{% else %}—{% endif %}</p></article>
+  </div>
+</section>
+{% endif %}
 
 <section class="section featured">
-  <div class="section-head">
-    <h2>Вибрані лоти</h2>
-    <p>Поточні фаворити майстерні — стан перевірено, ціна прозора.</p>
-  </div>
-  <div class="grid featured-grid">
-    {% for p in featured %}
-      <article class="lot">
-        <p class="meta">{{ p.category.name }} · {{ p.brand }}{% if p.year %}, {{ p.year }}{% endif %}</p>
-        <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
-        <p class="price">{{ p.price }} ₴</p>
-        <a class="lot-link" href="{% url 'catalog-detail' p.slug %}">Відкрити лот →</a>
-      </article>
-    {% empty %}
-      <p>Лоти з’являться після <code>python manage.py seed</code>.</p>
-    {% endfor %}
+  <div class="container">
+    <div class="section-head">
+      {% if site and site.featured_title %}<h2>{{ site.featured_title }}</h2>{% endif %}
+      {% if site and site.featured_lead %}<p>{{ site.featured_lead }}</p>{% endif %}
+    </div>
+    <div class="grid">
+      {% for p in featured %}
+        <article class="lot">
+          <p class="meta">{{ p.category.name }} · {{ p.brand }}{% if p.year %}, {{ p.year }}{% endif %}</p>
+          <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
+          <p class="price">{{ p.price }} ₴</p>
+        </article>
+      {% empty %}
+        <p class="empty">Лотів на вітрині ще немає.</p>
+      {% endfor %}
+    </div>
   </div>
 </section>
 
-<section class="section atelier" id="atelier">
-  <div class="atelier-panel">
-    <p class="hero-kicker">Ательє</p>
-    <h2>Лампа, лупа, латунь і терпіння</h2>
-    <p>Relikt — не вітрина мас-маркету. Це стіл майстра: темне дерево, чорнило в журналі сервісу, скло з дрібними подряпинами й тепле світло над калібром. Кожен лот проходить огляд ходу, чистку й контроль герметичності там, де це доречно.</p>
-    <ul class="atelier-points">
-      <li>Ручний відбір і чесний опис стану</li>
-      <li>Сервіс механіки перед передачею</li>
-      <li>Документація й супровід покупця</li>
-    </ul>
+<section class="atelier section" id="atelier">
+  <div class="container">
+    <div class="atelier-panel">
+      {% if site and site.atelier_kicker %}<p class="hero-kicker">{{ site.atelier_kicker }}</p>{% endif %}
+      {% if site and site.atelier_title %}<h2>{{ site.atelier_title }}</h2>{% endif %}
+      {% if site and site.atelier_body %}<p>{{ site.atelier_body }}</p>{% endif %}
+      {% if services %}
+        <ul class="atelier-points">
+          {% for s in services %}<li><strong>{{ s.title }}</strong>{% if s.description %} — {{ s.description }}{% endif %}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
   </div>
 </section>
 
 <section class="section categories">
-  <div class="section-head">
-    <h2>Категорії</h2>
-    <p>Оберіть епоху або тип — каталог збереже фільтр у адресі.</p>
+  <div class="container">
+    <div class="section-head">
+      {% if site and site.categories_title %}<h2>{{ site.categories_title }}</h2>{% endif %}
+      {% if site and site.categories_lead %}<p>{{ site.categories_lead }}</p>{% endif %}
+    </div>
+    <ul class="category-tiles">
+      {% for c in categories %}
+        <li>
+          <a href="{% url 'catalog-list' %}?category={{ c.slug }}">
+            <span class="tile-name">{{ c.name }}</span>
+            {% if c.description %}<span class="tile-desc">{{ c.description|truncatechars:90 }}</span>{% endif %}
+          </a>
+        </li>
+      {% empty %}
+        <li class="empty">Категорій ще немає.</li>
+      {% endfor %}
+    </ul>
   </div>
-  <ul class="category-tiles">
-    {% for c in categories %}
-      <li>
-        <a href="{% url 'catalog-list' %}?category={{ c.slug }}">
-          <span class="tile-name">{{ c.name }}</span>
-          <span class="tile-desc">{{ c.description|truncatechars:72 }}</span>
-        </a>
-      </li>
-    {% empty %}
-      <li>Категорій ще немає.</li>
-    {% endfor %}
-  </ul>
 </section>
 
-<section class="section cta-band">
-  <div class="cta-inner">
-    <h2>Готові обрати свій механізм?</h2>
-    <p>Зареєструйтесь, щоб залишати заявки на лоти й бачити історію замовлень у кабінеті.</p>
+{% if testimonials %}
+<section class="section">
+  <div class="container">
+    <h2>Голоси клієнтів</h2>
+    <div class="grid">
+      {% for t in testimonials %}
+        <article class="lot">
+          <p class="meta">{{ t.author_name }}{% if t.author_role %} · {{ t.author_role }}{% endif %} · {{ t.rating }}/5</p>
+          <p>{{ t.text }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if faq_items %}
+<section class="section">
+  <div class="container">
+    <h2>Питання</h2>
+    <ul class="reviews">
+      {% for f in faq_items %}
+        <li><strong>{{ f.question }}</strong><p>{{ f.answer }}</p></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<section class="cta-band section">
+  <div class="container">
+    {% if site and site.cta_title %}<h2>{{ site.cta_title }}</h2>{% endif %}
+    {% if site and site.cta_body %}<p>{{ site.cta_body }}</p>{% endif %}
     <div class="hero-actions">
-      <a class="btn btn-primary" href="{% url 'register' %}">Створити акаунт</a>
-      <a class="btn btn-ghost" href="{% url 'catalog-list' %}">До каталогу</a>
+      {% if site and site.cta_primary %}<a class="btn btn-primary" href="{% url 'register' %}">{{ site.cta_primary }}</a>{% endif %}
+      {% if site and site.cta_secondary %}<a class="btn btn-ghost" href="{% url 'catalog-list' %}">{{ site.cta_secondary }}</a>{% endif %}
     </div>
   </div>
 </section>

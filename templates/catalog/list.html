@@ -2,47 +2,47 @@
 {% block title %}Каталог — Relikt{% endblock %}
 {% block content %}
 <section class="page-intro">
-  <p class="hero-kicker">Каталог</p>
-  <h1>Лоти в наявності</h1>
-  <p>Шукайте за назвою, брендом або описом. Фільтр категорії лишається в URL.</p>
+  <div class="container">
+    <p class="eyebrow">Каталог</p>
+    <h1>Лоти в наявності</h1>
+  </div>
 </section>
-
 <section class="catalog-toolbar">
-  <form class="filters" method="get" action="{% url 'catalog-list' %}">
-    <label>
-      <span>Пошук</span>
-      <input class="field" type="search" name="q" value="{{ q }}" placeholder="напр. Omega, Політ…">
-    </label>
-    <label>
-      <span>Категорія</span>
-      <select class="field" name="category">
-        <option value="">Усі</option>
-        {% for c in categories %}
-          <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <button class="btn btn-primary" type="submit">Застосувати</button>
-    {% if q or selected_category %}
-      <a class="btn btn-ghost" href="{% url 'catalog-list' %}">Скинути</a>
-    {% endif %}
-  </form>
-  <p class="result-meta">Знайдено: {{ result_count }}</p>
+  <div class="container">
+    <form class="filters" method="get" action="{% url 'catalog-list' %}" data-catalog-filters>
+      <label><span>Пошук</span><input class="field" type="search" name="q" value="{{ q }}"></label>
+      <label><span>Категорія</span>
+        <select class="field" name="category">
+          <option value="">Усі</option>
+          {% for c in categories %}
+            <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label><span>Ціна від</span><input class="field" type="number" name="price_min" value="{{ price_min }}" min="0"></label>
+      <label><span>Ціна до</span><input class="field" type="number" name="price_max" value="{{ price_max }}" min="0"></label>
+      <label><span>Сортування</span>
+        <select class="field" name="sort">
+          <option value="newest" {% if sort == "newest" %}selected{% endif %}>Найновіші</option>
+          <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Ціна ↑</option>
+          <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Ціна ↓</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Застосувати</button>
+    </form>
+    <p class="result-meta">Знайдено: <span data-result-count>{{ result_count }}</span></p>
+    <p class="muted" data-catalog-loading hidden>Оновлення…</p>
+    <p class="flash flash-error" data-catalog-error hidden></p>
+  </div>
 </section>
-
-<section class="catalog">
-  <div class="grid">
-    {% for p in products %}
-      <article class="lot">
-        <p class="meta">{{ p.category.name }} · {{ p.brand }}{% if p.year %}, {{ p.year }}{% endif %}</p>
-        <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
-        <p class="price">{{ p.price }} ₴</p>
-        <p class="stock">Залишок: {{ p.stock }}</p>
-        <a class="lot-link" href="{% url 'catalog-detail' p.slug %}">Деталі →</a>
-      </article>
-    {% empty %}
-      <p class="empty">Нічого не знайдено. Змініть запит або <a href="{% url 'catalog-list' %}">скиньте фільтри</a>.</p>
-    {% endfor %}
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="grid" data-catalog-grid>
+      {% include "catalog/_grid.html" %}
+    </div>
+    <div data-catalog-pager>
+      {% include "catalog/_pagination.html" %}
+    </div>
   </div>
 </section>
 {% endblock %}

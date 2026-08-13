@@ -1,0 +1,65 @@
+{% extends "accounts/dashboard/base.html" %}
+{% block title %}Огляд — Relikt{% endblock %}
+{% block dash_content %}
+  <header class="dash-header" id="dash-overview">
+    <p class="eyebrow">Огляд</p>
+    <h1>Ваша майстерня</h1>
+  </header>
+  <div class="stat-grid" data-overview-stats>
+    <article class="stat-card"><p class="meta">Замовлення</p><p class="stat-value" data-stat="order_count">{{ order_count }}</p></article>
+    <article class="stat-card"><p class="meta">Витрачено</p><p class="stat-value" data-stat="total_spent">{{ total_spent }} ₴</p></article>
+    <article class="stat-card"><p class="meta">Обране</p><p class="stat-value" data-stat="wishlist_count">{{ wishlist_count }}</p></article>
+    <article class="stat-card"><p class="meta">Відгуки</p><p class="stat-value" data-stat="review_count">{{ review_count }}</p></article>
+    <article class="stat-card"><p class="meta">Сер. оцінка</p><p class="stat-value" data-stat="avg_rating">{% if avg_rating %}{{ avg_rating }}{% else %}—{% endif %}</p></article>
+  </div>
+
+  <div class="chart-grid">
+    <article class="account-card">
+      <h2>Витрати за місяцями</h2>
+      {% if chart_spend %}
+        <svg class="chart-svg" viewBox="0 0 360 170" role="img" aria-label="Витрати за місяцями">
+          {% for row in chart_spend %}
+            <g transform="translate({{ forloop.counter0|add:1 }}5,0)">
+              <rect x="0" y="{{ 120 }}" width="32" height="4" fill="var(--color-accent)" opacity="0.85">
+                <title>{{ row.label }}: {{ row.total }} ₴</title>
+              </rect>
+              <text x="0" y="150" font-size="10" fill="var(--color-text-muted)">{{ row.label }}</text>
+            </g>
+          {% endfor %}
+        </svg>
+        <ul class="muted chart-legend">
+          {% for row in chart_spend %}
+            <li>{{ row.label }} — {{ row.total }} ₴</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Немає даних для графіка витрат.</p>
+      {% endif %}
+    </article>
+    <article class="account-card">
+      <h2>Замовлення за категоріями</h2>
+      {% if chart_categories %}
+        <ul class="cat-bars">
+          {% for row in chart_categories %}
+            <li>
+              <span>{{ row.name }}</span>
+              <span class="bar-track"><span class="bar" style="width: {% widthratio row.count 5 100 %}%"></span></span>
+              <strong>{{ row.count }}</strong>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Категорії з’являться після покупок.</p>
+      {% endif %}
+    </article>
+  </div>
+
+  <article class="account-card">
+    <h2>Останнє замовлення</h2>
+    {% if recent_order %}
+      <p><a href="{% url 'account-order-detail' recent_order.pk %}">#{{ recent_order.pk }}</a> · {{ recent_order.get_status_display }} · {{ recent_order.total }} ₴</p>
+    {% else %}
+      <p class="empty">Замовлень ще немає.</p>
+    {% endif %}
+  </article>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body_class %}page-dashboard{% endblock %}
+{% block content %}
+<section class="section dashboard">
+  <div class="container dashboard-layout">
+    <aside class="dash-sidebar" aria-label="Кабінет">
+      <p class="eyebrow">Кабінет</p>
+      <div class="dash-user">
+        <span class="dash-avatar" style="background: {{ profile.accent_color }}">{{ profile.initials }}</span>
+        <div>
+          <strong>{{ profile.display_name|default:user.username }}</strong>
+          <p class="muted">{{ user_role }}</p>
+        </div>
+      </div>
+      <nav class="dash-nav">
+        {% for name, label in dashboard_nav %}
+          <a href="{% url name %}" class="{% if dashboard_active == name %}is-active{% endif %}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </aside>
+    <div class="dash-main">
+      {% block dash_content %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

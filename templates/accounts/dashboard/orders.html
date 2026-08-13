@@ -1,0 +1,22 @@
+{% extends "accounts/dashboard/base.html" %}
+{% block title %}Замовлення — Relikt{% endblock %}
+{% block dash_content %}
+  <p class="eyebrow">Замовлення</p>
+  <h1>Історія замовлень</h1>
+  {% if orders %}
+    <ul class="order-list">
+      {% for order in orders %}
+        <li>
+          <div class="order-head">
+            <strong><a href="{% url 'account-order-detail' order.pk %}">#{{ order.pk }}</a></strong>
+            <span class="badge">{{ order.get_status_display }}</span>
+            <span class="muted">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+          </div>
+          <p class="price">{{ order.total }} ₴</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">Порожньо.</p>
+  {% endif %}
+{% endblock %}

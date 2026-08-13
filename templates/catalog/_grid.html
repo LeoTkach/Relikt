@@ -1,0 +1,22 @@
+{% for p in products %}
+  <article class="lot" data-product-slug="{{ p.slug }}">
+    <p class="meta">{{ p.category.name }} · {{ p.brand }}{% if p.year %}, {{ p.year }}{% endif %}</p>
+    <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
+    <p class="price">{{ p.price }} ₴</p>
+    <p class="stock">Залишок: {{ p.stock }}</p>
+    <div class="lot-actions">
+      <a class="lot-link" href="{% url 'catalog-detail' p.slug %}">Деталі →</a>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'catalog-wishlist' p.slug %}" data-wishlist-form>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="btn btn-ghost" type="submit" data-wishlist-btn>
+            {% if p.id in wish_ids %}Прибрати з обраного{% else %}В обране{% endif %}
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </article>
+{% empty %}
+  <p class="empty">Нічого не знайдено.</p>
+{% endfor %}

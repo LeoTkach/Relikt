@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Замовлення #{{ order.pk }} — Relikt{% endblock %}
+{% block content %}
+<article class="container order-panel">
+  <p class="eyebrow">Замовлення</p>
+  <h1>#{{ order.pk }}</h1>
+  <p class="meta">{{ order.created_at|date:"d.m.Y H:i" }} · {{ order.get_status_display }}</p>
+  {% if order.note %}<p class="muted">{{ order.note }}</p>{% endif %}
+
+  <ul class="order-items" style="margin-top: 1.25rem; padding-left: 0; list-style: none;">
+    {% for item in order.items.all %}
+      <li style="border-top: 1px solid var(--color-border); padding: 0.85rem 0;">
+        <a href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a>
+        · {{ item.product.brand }}
+        <br>
+        {{ item.quantity }} × {{ item.unit_price }} ₴
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="price price-lg">Разом: {{ order.total }} ₴</p>
+  <p class="auth-links">
+    <a class="btn btn-ghost" href="{% url 'account' %}">← До кабінету</a>
+  </p>
+</article>
+{% endblock %}

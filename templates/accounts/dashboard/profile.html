@@ -1,0 +1,17 @@
+{% extends "accounts/dashboard/base.html" %}
+{% block title %}Профіль — Relikt{% endblock %}
+{% block dash_content %}
+  <p class="eyebrow">Профіль</p>
+  <h1>Налаштування профілю</h1>
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+    {% for field in profile_form %}
+      <label>
+        <span>{{ field.label }}</span>
+        {{ field }}
+        {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+      </label>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Зберегти</button>
+  </form>
+{% endblock %}

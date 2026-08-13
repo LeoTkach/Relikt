@@ -1,80 +1,96 @@
 {% extends "base.html" %}
 {% block title %}{{ product.name }} — Relikt{% endblock %}
 {% block content %}
-<article class="lot-detail">
-  <div class="lot-visual" aria-hidden="true">
-    <div class="watch-3d watch-3d-sm">
-      <div class="watch-case">
-        <div class="watch-bezel"></div>
-        <div class="watch-dial">
-          <span class="mark m12"></span>
-          <span class="mark m3"></span>
-          <span class="mark m6"></span>
-          <span class="mark m9"></span>
-          <div class="hand hour"></div>
-          <div class="hand minute"></div>
-          <div class="hand second"></div>
-          <div class="pivot"></div>
-        </div>
-      </div>
-    </div>
+<article class="container lot-detail">
+  <div class="lot-visual">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}">
+    {% else %}
+      {% include "partials/watch.html" with size="sm" %}
+    {% endif %}
   </div>
-
   <div class="lot-info">
     <p class="meta">{{ product.category.name }}</p>
     <h1>{{ product.name }}</h1>
     <dl class="specs">
       <div><dt>Бренд</dt><dd>{{ product.brand }}</dd></div>
       {% if product.year %}<div><dt>Рік</dt><dd>{{ product.year }}</dd></div>{% endif %}
-      <div><dt>Категорія</dt><dd><a href="{% url 'catalog-list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></dd></div>
-      <div><dt>Залишок</dt><dd>{{ product.stock }}</dd></div>
+      {% if product.movement %}<div><dt>Механізм</dt><dd>{{ product.movement }}</dd></div>{% endif %}
+      {% if product.case_size_mm %}<div><dt>Корпус</dt><dd>{{ product.case_size_mm }} мм</dd></div>{% endif %}
+      {% if product.reference %}<div><dt>Референс</dt><dd>{{ product.reference }}</dd></div>{% endif %}
+      <div><dt>Стан</dt><dd>{{ product.get_condition_display }}</dd></div>
+      <div><dt>Залишок</dt><dd data-stock>{{ product.stock }}</dd></div>
     </dl>
     <p class="price price-lg">{{ product.price }} ₴</p>
-    <p class="lot-desc">{{ product.description }}</p>
-
+    {% if product.description %}<p class="lot-desc">{{ product.description }}</p>{% endif %}
     <div class="lot-cta">
-      {% if product.stock > 0 %}
-        {% if user.is_authenticated %}
-          <form method="post" action="{% url 'catalog-request' product.slug %}">
-            {% csrf_token %}
-            <button class="btn btn-primary" type="submit">Залишити заявку</button>
-          </form>
-        {% else %}
-          <a class="btn btn-primary" href="{% url 'login' %}?next={% url 'catalog-detail' product.slug %}">Увійти, щоб замовити</a>
-        {% endif %}
+      {% if product.stock > 0 and user.is_authenticated %}
+        <form class="inline-form" method="post" action="{% url 'catalog-order' product.slug %}" data-order-form>
+          {% csrf_token %}
+          <label><span>Кількість</span><input class="field" type="number" name="quantity" min="1" max="{{ product.stock }}" value="1"></label>
+          <button class="btn btn-primary" type="submit">Додати в замовлення</button>
+        </form>
+        <form method="post" action="{% url 'catalog-wishlist' product.slug %}" data-wishlist-form>
+          {% csrf_token %}
+          <button class="btn btn-ghost" type="submit" data-wishlist-btn>{% if in_wishlist %}Прибрати з обраного{% else %}В обране{% endif %}</button>
+        </form>
+      {% elif product.stock > 0 %}
+        <a class="btn btn-primary" href="{% url 'login' %}?next={% url 'catalog-detail' product.slug %}">Увійти, щоб замовити</a>
       {% else %}
         <p class="stock">Лот тимчасово недоступний</p>
       {% endif %}
-      <a class="btn btn-ghost" href="{% url 'catalog-list' %}">← До каталогу</a>
+      <p class="flash flash-success" data-order-msg hidden></p>
     </div>
   </div>
 </article>
 
 <section class="section reviews-block">
-  <h2>Відгуки</h2>
-  <ul class="reviews">
-    {% for r in product.reviews.all %}
-      <li>
-        <strong>{{ r.user.username }}</strong> — {{ r.rating }}/5
-        <p>{{ r.text }}</p>
-      </li>
-    {% empty %}
-      <li>Відгуків ще немає.</li>
-    {% endfor %}
-  </ul>
+  <div class="container reviews-panel">
+    <h2>Відгуки</h2>
+    <ul class="reviews" data-review-list>
+      {% for r in product.reviews.all %}
+        {% include "catalog/_review_item.html" with r=r verified=True %}
+      {% empty %}
+        <li class="empty" data-reviews-empty>Відгуків ще немає.</li>
+      {% endfor %}
+    </ul>
+    {% if user.is_authenticated %}
+      {% if can_review %}
+        <h2>{% if user_review %}Оновити відгук{% else %}Залишити відгук{% endif %}</h2>
+        <form class="review-form" method="post" action="{% url 'catalog-review' product.slug %}" data-review-form>
+          {% csrf_token %}
+          {% for field in review_form %}
+            <label>
+              <span>{{ field.label }}</span>
+              {{ field }}
+              <span class="field-error" data-error-for="{{ field.name }}"></span>
+            </label>
+          {% endfor %}
+          <button class="btn btn-primary" type="submit">Зберегти відгук</button>
+          <p class="flash flash-success" data-review-msg hidden></p>
+        </form>
+      {% else %}
+        <p class="muted">Відгук стане доступним після покупки цього лоту.</p>
+      {% endif %}
+    {% else %}
+      <p class="muted"><a href="{% url 'login' %}?next={% url 'catalog-detail' product.slug %}">Увійдіть</a>, щоб залишити відгук після покупки.</p>
+    {% endif %}
+  </div>
 </section>
 
 {% if related %}
 <section class="section">
-  <h2>Схожі лоти</h2>
-  <div class="grid">
-    {% for p in related %}
-      <article class="lot">
-        <p class="meta">{{ p.brand }}{% if p.year %}, {{ p.year }}{% endif %}</p>
-        <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
-        <p class="price">{{ p.price }} ₴</p>
-      </article>
-    {% endfor %}
+  <div class="container">
+    <h2>Схожі лоти</h2>
+    <div class="grid">
+      {% for p in related %}
+        <article class="lot">
+          <p class="meta">{{ p.brand }}{% if p.year %}, {{ p.year }}{% endif %}</p>
+          <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
+          <p class="price">{{ p.price }} ₴</p>
+        </article>
+      {% endfor %}
+    </div>
   </div>
 </section>
 {% endif %}

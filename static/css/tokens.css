@@ -1,0 +1,160 @@
+/*
+  Relikt colour tokens — three layers, no build step.
+
+  1) PRIMITIVES  — raw palette ramps only (--brass-100…900, --ink-*, --wood-*,
+                   --paper-*, --stone-*, --green-*, --red-*). Never use these
+                   in component selectors; they exist solely to feed semantics.
+  2) SEMANTIC    — meaning mapped from primitives (--color-bg, --color-text,
+                   --color-accent, surfaces, states, feedback). Components and
+                   page styles MUST consume only this layer.
+  3) COMPONENTS  — live in relikt.css and reference semantic tokens exclusively.
+                   No raw hex and no primitive ramp names in component rules.
+*/
+
+:root {
+  /* —— 1. PRIMITIVES —— */
+  --brass-100: #f7ecd2;
+  --brass-200: #f0d9a0;
+  --brass-300: #e2c07a;
+  --brass-400: #c4a15a;
+  --brass-500: #a8843d;
+  --brass-600: #8a6a2e;
+  --brass-700: #6e5230;
+  --brass-800: #4a381c;
+  --brass-900: #2e2412;
+
+  --ink-100: #ebe4d8;
+  --ink-200: #c9bba8;
+  --ink-300: #9a8870;
+  --ink-400: #6e5f4c;
+  --ink-500: #4a3f32;
+  --ink-600: #2a2118;
+  --ink-700: #1a1510;
+  --ink-800: #120e0a;
+  --ink-900: #0a0806;
+
+  --wood-100: #5c4030;
+  --wood-200: #4a2c1a;
+  --wood-300: #3d2818;
+  --wood-400: #2a1c14;
+  --wood-500: #1a120c;
+  --wood-600: #120e0a;
+  --wood-700: #0e0a07;
+  --wood-800: #0a0705;
+  --wood-900: #050403;
+
+  --paper-100: #faf6ee;
+  --paper-200: #f3ead8;
+  --paper-300: #e8dcc0;
+  --paper-400: #d8c9a4;
+  --paper-500: #c9b896;
+  --paper-600: #b09a72;
+  --paper-700: #96805c;
+  --paper-800: #6e5f4c;
+  --paper-900: #4a3f32;
+
+  --stone-100: #f0ebe3;
+  --stone-200: #d8d0c4;
+  --stone-300: #b8aea0;
+  --stone-400: #8a8070;
+  --stone-500: #6a635a;
+  --stone-600: #4a453e;
+  --stone-700: #322e28;
+  --stone-800: #1e1c18;
+  --stone-900: #12110f;
+
+  --green-400: #6d8a55;
+  --green-600: #3d5a2e;
+  --green-800: #24361c;
+
+  --red-400: #c46a6a;
+  --red-600: #8b2e2e;
+  --red-800: #5a1c1c;
+
+  --lamp-300: #ffd89a;
+
+  /* —— 2. SEMANTIC —— */
+  --color-bg: var(--paper-500);
+  --color-bg-deep: var(--paper-600);
+  --color-surface: var(--paper-200);
+  --color-surface-raised: var(--paper-100);
+  --color-surface-dark: var(--wood-500);
+  --color-surface-dark-mid: var(--wood-400);
+  --color-surface-dark-deep: var(--wood-700);
+
+  --color-text: var(--ink-800);
+  --color-text-strong: var(--ink-900);
+  /* Muted body/meta on light: ink-600 (~7:1 on paper) not mid stone */
+  --color-text-muted: var(--ink-600);
+  /* Eyebrow/section labels ON LIGHT — dark ink-brass, never glow */
+  --color-eyebrow: var(--brass-800);
+  --color-heading: var(--ink-800);
+
+  --color-border: color-mix(in srgb, var(--ink-800) 16%, transparent);
+  --color-border-strong: color-mix(in srgb, var(--brass-700) 50%, transparent);
+  --color-rule: color-mix(in srgb, var(--brass-700) 36%, transparent);
+
+  --color-accent: var(--brass-500);
+  /* Prices / strong accents as text on light surfaces */
+  --color-accent-strong: var(--brass-800);
+  --color-accent-soft: var(--brass-400);
+  --color-accent-contrast: var(--ink-800);
+  --color-accent-hover: var(--brass-400);
+
+  --color-on-dark: var(--paper-200);
+  --color-on-dark-muted: color-mix(in srgb, var(--paper-200) 82%, var(--brass-300));
+  --color-on-dark-accent: var(--brass-300);
+  --color-on-light: var(--ink-800);
+
+  --color-link: var(--brass-800);
+  --color-link-hover: var(--wood-200);
+
+  --color-btn-primary-bg: var(--brass-500);
+  --color-btn-primary-bg-end: var(--brass-600);
+  --color-btn-primary-text: var(--ink-800);
+  --color-btn-primary-border: color-mix(in srgb, var(--brass-300) 50%, transparent);
+  --color-btn-ghost-border: color-mix(in srgb, var(--brass-700) 55%, transparent);
+  --color-btn-ghost-text: var(--brass-800);
+
+  --color-focus-ring: var(--brass-500);
+  --color-hover-surface: color-mix(in srgb, var(--brass-400) 14%, var(--paper-200));
+  --color-disabled: var(--stone-400);
+  --color-disabled-bg: var(--stone-200);
+
+  --color-success: var(--green-600);
+  --color-success-bg: color-mix(in srgb, var(--green-400) 18%, var(--paper-100));
+  --color-warning: var(--brass-600);
+  --color-danger: var(--red-600);
+  --color-danger-bg: color-mix(in srgb, var(--red-400) 16%, var(--paper-100));
+
+  --color-shadow: color-mix(in srgb, var(--ink-900) 35%, transparent);
+  --color-lamp: var(--lamp-300);
+
+  /* Layout / rhythm */
+  --content-max: 1120px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --space-block: 1.25rem;
+  --space-section: clamp(3.5rem, 7vw, 5.5rem);
+  --space-section-lg: clamp(4.5rem, 9vw, 7rem);
+
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  --font-body: "Literata", Georgia, "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+}
+
+/* Dark band overrides: bright brass OK for accents/labels on dark */
+.theme-dark,
+.hero,
+.atelier,
+.cta-band,
+.site-header {
+  --color-eyebrow: var(--color-on-dark-accent);
+  --color-heading: var(--color-on-dark);
+  --color-text: var(--color-on-dark);
+  --color-text-muted: var(--color-on-dark-muted);
+  --color-link: var(--color-on-dark-accent);
+  --color-link-hover: var(--brass-200);
+  --color-btn-ghost-border: color-mix(in srgb, var(--color-on-dark) 40%, transparent);
+  --color-btn-ghost-text: var(--color-on-dark);
+  --color-border: color-mix(in srgb, var(--brass-400) 28%, transparent);
+}

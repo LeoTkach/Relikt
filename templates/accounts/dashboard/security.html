@@ -1,0 +1,38 @@
+{% extends "accounts/dashboard/base.html" %}
+{% block title %}Безпека — Relikt{% endblock %}
+{% block dash_content %}
+  <p class="eyebrow">Безпека</p>
+  <h1>Пароль і сесії</h1>
+  <article class="account-card">
+    <p>Email: <strong>{{ user.email }}</strong>
+      {% if email_confirmed %}<span class="badge">підтверджено</span>{% else %}<span class="badge">не підтверджено</span>{% endif %}
+    </p>
+    <p class="muted">Останній вхід: {% if last_login %}{{ last_login|date:"d.m.Y H:i" }}{% else %}—{% endif %}</p>
+    <p class="muted">Дата реєстрації: {{ date_joined|date:"d.m.Y" }}</p>
+    <p class="muted">Роль: {{ user_role }}</p>
+  </article>
+  <article class="account-card">
+    <h2>Змінити пароль</h2>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% for field in password_form %}
+        <label>
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+        </label>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Оновити пароль</button>
+    </form>
+  </article>
+  <article class="account-card">
+    <h2>Останні події входу</h2>
+    <ul class="order-list">
+      {% for e in recent_logins %}
+        <li>{{ e.created_at|date:"d.m.Y H:i" }} — {{ e.get_action_display }} {% if e.ip_address %}· {{ e.ip_address }}{% endif %}</li>
+      {% empty %}
+        <li class="empty">Подій ще немає.</li>
+      {% endfor %}
+    </ul>
+  </article>
+{% endblock %}

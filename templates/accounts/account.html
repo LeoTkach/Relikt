@@ -2,58 +2,62 @@
 {% block title %}Кабінет — Relikt{% endblock %}
 {% block content %}
 <section class="page-intro">
-  <p class="hero-kicker">Кабінет</p>
-  <h1>{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</h1>
-  <p>Профіль, заявки на лоти та вихід з акаунту.</p>
+  <div class="container">
+    <p class="eyebrow">Кабінет</p>
+    <h1>{% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}</h1>
+    <p>Профіль, замовлення та <a href="{% url 'wishlist' %}">обране</a>.</p>
+  </div>
 </section>
 
-<section class="account-grid">
-  <div class="account-card">
-    <h2>Профіль</h2>
-    <p class="meta">Логін: {{ user.username }}</p>
-    <form method="post" class="auth-form">
-      {% csrf_token %}
-      {% for field in profile_form %}
-        <label>
-          <span>{{ field.label }}</span>
-          {{ field }}
-          {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
-        </label>
-      {% endfor %}
-      <button class="btn btn-primary" type="submit">Зберегти</button>
-    </form>
-    <form method="post" action="{% url 'logout' %}" class="logout-form">
-      {% csrf_token %}
-      <button class="btn btn-ghost" type="submit">Вийти</button>
-    </form>
-  </div>
-
-  <div class="account-card">
-    <h2>Замовлення</h2>
-    {% if orders %}
-      <ul class="order-list">
-        {% for order in orders %}
-          <li>
-            <div class="order-head">
-              <strong>#{{ order.pk }}</strong>
-              <span class="badge">{{ order.get_status_display }}</span>
-              <span class="muted">{{ order.created_at|date:"d.m.Y H:i" }}</span>
-            </div>
-            <ul class="order-items">
-              {% for item in order.items.all %}
-                <li>
-                  <a href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a>
-                  × {{ item.quantity }} — {{ item.unit_price }} ₴
-                </li>
-              {% endfor %}
-            </ul>
-            <p class="price">Разом: {{ order.total }} ₴</p>
-          </li>
+<section class="section" style="padding-top: 0;">
+  <div class="container account-grid">
+    <div class="account-card">
+      <h2>Профіль</h2>
+      <p class="meta">Логін: {{ user.username }}</p>
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% for field in profile_form %}
+          <label>
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+          </label>
         {% endfor %}
-      </ul>
-    {% else %}
-      <p class="empty">Заявок ще немає. <a href="{% url 'catalog-list' %}">Оберіть лот у каталозі</a>.</p>
-    {% endif %}
+        <button class="btn btn-primary" type="submit">Зберегти</button>
+      </form>
+      <form method="post" action="{% url 'logout' %}" class="logout-form">
+        {% csrf_token %}
+        <button class="btn btn-ghost" type="submit">Вийти</button>
+      </form>
+    </div>
+
+    <div class="account-card">
+      <h2>Замовлення</h2>
+      {% if orders %}
+        <ul class="order-list">
+          {% for order in orders %}
+            <li>
+              <div class="order-head">
+                <strong><a href="{% url 'account-order-detail' order.pk %}">#{{ order.pk }}</a></strong>
+                <span class="badge">{{ order.get_status_display }}</span>
+                <span class="muted">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+              </div>
+              <ul class="order-items">
+                {% for item in order.items.all %}
+                  <li>
+                    <a href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a>
+                    × {{ item.quantity }} — {{ item.unit_price }} ₴
+                  </li>
+                {% endfor %}
+              </ul>
+              <p class="price">Разом: {{ order.total }} ₴</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Замовлень ще немає. <a href="{% url 'catalog-list' %}">Оберіть лот у каталозі</a>.</p>
+      {% endif %}
+    </div>
   </div>
 </section>
 {% endblock %}

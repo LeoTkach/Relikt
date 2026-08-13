@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Реєстрація — Relikt{% endblock %}
 {% block content %}
-<section class="auth-panel">
-  <p class="hero-kicker">Новий акаунт</p>
+<section class="container">
+  <div class="auth-panel">
+  <p class="eyebrow">Новий акаунт</p>
   <h1>Реєстрація</h1>
   <p class="auth-lead">Створіть профіль, щоб залишати заявки на лоти.</p>
   <form method="post" class="auth-form" novalidate>
@@ -23,5 +24,6 @@
   <p class="auth-links">
     Вже є акаунт? <a href="{% url 'login' %}">Увійти</a>
   </p>
+  </div>
 </section>
 {% endblock %}

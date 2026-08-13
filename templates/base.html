@@ -8,37 +8,41 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/relikt.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <header class="site-header">
-    <div class="header-brand">
-      <a class="brand" href="{% url 'home' %}">Relikt</a>
-      <p class="tagline">Вінтажні годинники · реставрація</p>
+    <div class="container header-inner">
+      <div class="header-brand">
+        <a class="brand" href="{% url 'home' %}">Relikt</a>
+        <p class="tagline">{{ site.tagline|default:"Вінтажні годинники · реставрація" }}</p>
+      </div>
+      <form class="header-search" action="{% url 'catalog-list' %}" method="get" role="search">
+        <label class="sr-only" for="header-q">Пошук</label>
+        <input id="header-q" type="search" name="q" value="{{ q|default:'' }}" placeholder="Пошук лоту або бренду…" autocomplete="off">
+        <button type="submit">Знайти</button>
+      </form>
+      <nav>
+        <a href="{% url 'catalog-list' %}">Каталог</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'account-wishlist' %}">Обране</a>
+          <a href="{% url 'account-overview' %}">Кабінет</a>
+          <form class="nav-logout" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Вийти</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Увійти</a>
+          <a class="nav-cta" href="{% url 'register' %}">Реєстрація</a>
+        {% endif %}
+      </nav>
     </div>
-    <form class="header-search" action="{% url 'catalog-list' %}" method="get" role="search">
-      <label class="sr-only" for="header-q">Пошук</label>
-      <input id="header-q" type="search" name="q" value="{{ q|default:'' }}" placeholder="Пошук лоту або бренду…" autocomplete="off">
-      <button type="submit">Знайти</button>
-    </form>
-    <nav>
-      <a href="{% url 'catalog-list' %}">Каталог</a>
-      {% if user.is_authenticated %}
-        <a href="{% url 'account' %}">Кабінет</a>
-        <form class="nav-logout" method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button type="submit">Вийти</button>
-        </form>
-      {% else %}
-        <a href="{% url 'login' %}">Увійти</a>
-        <a class="nav-cta" href="{% url 'register' %}">Реєстрація</a>
-      {% endif %}
-    </nav>
   </header>
 
   {% if messages %}
-  <div class="flash-wrap">
+  <div class="flash-wrap container">
     {% for message in messages %}
       <p class="flash flash-{{ message.tags }}">{{ message }}</p>
     {% endfor %}
@@ -50,22 +54,25 @@
   </main>
 
   <footer class="site-footer">
-    <div class="footer-grid">
+    <div class="container footer-grid">
       <div>
         <p class="footer-brand">Relikt</p>
-        <p>Майстерня вінтажних механізмів — відбір, сервіс, точний хід.</p>
+        <p>{{ site.footer_blurb|default:"Майстерня вінтажних механізмів — відбір, сервіс, точний хід." }}</p>
+        {% if site.contact_email %}<p class="muted">{{ site.contact_email }}</p>{% endif %}
       </div>
       <div>
         <p class="footer-label">Навігація</p>
         <a href="{% url 'catalog-list' %}">Каталог</a>
-        <a href="{% url 'account' %}">Кабінет</a>
+        <a href="{% url 'account-overview' %}">Кабінет</a>
+        <a href="{% url 'account-wishlist' %}">Обране</a>
         <a href="/api/">API</a>
       </div>
       <div>
         <p class="footer-label">Демо</p>
-        <p>buyer / relikt123 · staff / relikt123</p>
+        <p>{{ site.demo_note|default:"buyer / relikt123 · staff / relikt123" }}</p>
       </div>
     </div>
   </footer>
+  <script src="{% static 'js/relikt.js' %}" defer></script>
 </body>
 </html>

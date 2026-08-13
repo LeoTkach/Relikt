@@ -1,0 +1,44 @@
+{% extends "accounts/dashboard/base.html" %}
+{% block title %}Моніторинг — Relikt{% endblock %}
+{% block dash_content %}
+  <p class="eyebrow">Staff</p>
+  <h1>Логи й аудит</h1>
+  <div class="stat-grid">
+    <article class="stat-card"><p class="meta">Запитів</p><p class="stat-value">{{ log_volume }}</p></article>
+    <article class="stat-card"><p class="meta">Середня тривалість</p><p class="stat-value">{{ log_avg_ms }} мс</p></article>
+  </div>
+  <form class="filters" method="get">
+    <label><span>Користувач</span><input class="field" name="user" value="{{ filter_user }}"></label>
+    <label><span>Статус</span><input class="field" name="status" value="{{ filter_status }}" placeholder="200"></label>
+    <label><span>Від</span><input class="field" type="date" name="from" value="{{ filter_from }}"></label>
+    <label><span>До</span><input class="field" type="date" name="to" value="{{ filter_to }}"></label>
+    <button class="btn btn-primary" type="submit">Фільтр</button>
+  </form>
+  <article class="account-card">
+    <h2>HTTP запити</h2>
+    <ul class="order-list">
+      {% for row in request_page %}
+        <li class="muted">{{ row.created_at|date:"d.m.Y H:i:s" }} · {{ row.method }} {{ row.path }} → {{ row.status_code }} · {{ row.duration_ms }}мс · {{ row.user|default:"anon" }}</li>
+      {% empty %}
+        <li class="empty">Немає записів.</li>
+      {% endfor %}
+    </ul>
+    {% if request_page.has_other_pages %}
+      <p class="pagination">
+        {% if request_page.has_previous %}<a href="?page={{ request_page.previous_page_number }}&user={{ filter_user }}&status={{ filter_status }}&from={{ filter_from }}&to={{ filter_to }}">←</a>{% endif %}
+        {{ request_page.number }}/{{ request_page.paginator.num_pages }}
+        {% if request_page.has_next %}<a href="?page={{ request_page.next_page_number }}&user={{ filter_user }}&status={{ filter_status }}&from={{ filter_from }}&to={{ filter_to }}">→</a>{% endif %}
+      </p>
+    {% endif %}
+  </article>
+  <article class="account-card">
+    <h2>Аудит</h2>
+    <ul class="order-list">
+      {% for row in audit_page %}
+        <li>{{ row.created_at|date:"d.m.Y H:i" }} · {{ row.get_action_display }} · {{ row.user|default:"—" }} · {{ row.message }}</li>
+      {% empty %}
+        <li class="empty">Немає подій.</li>
+      {% endfor %}
+    </ul>
+  </article>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Обране — Relikt{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div class="container">
+    <p class="eyebrow">Кабінет</p>
+    <h1>Обране</h1>
+    <p>Збережені лоти для порівняння й подальшого замовлення.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="grid">
+      {% for item in items %}
+        <article class="lot">
+          <p class="meta">{{ item.product.category.name }} · {{ item.product.brand }}</p>
+          <h3><a href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a></h3>
+          <p class="price">{{ item.product.price }} ₴</p>
+          <form method="post" action="{% url 'catalog-wishlist' item.product.slug %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'wishlist' %}">
+            <button class="btn btn-ghost" type="submit">Прибрати</button>
+          </form>
+        </article>
+      {% empty %}
+        <p class="empty">Поки порожньо. <a href="{% url 'catalog-list' %}">Додайте лоти з каталогу</a>.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
