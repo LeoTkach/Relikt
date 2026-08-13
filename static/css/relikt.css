@@ -1,0 +1,114 @@
+:root {
+  --bg: #1a1714;
+  --surface: #241f1a;
+  --ink: #f3ebe2;
+  --muted: #b9a999;
+  --accent: #c4a35a;
+  --line: #3a322a;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-body: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at top, #2c241c 0%, transparent 55%),
+    linear-gradient(160deg, #14110e, #1a1714 40%, #0f0d0b);
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.site-header, .site-footer, main {
+  width: min(960px, 92vw);
+  margin: 0 auto;
+}
+
+.site-header {
+  padding: 2rem 0 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tagline {
+  margin: 0.25rem 0 1rem;
+  color: var(--muted);
+}
+
+nav a { margin-right: 1.25rem; }
+
+.hero {
+  padding: 2.5rem 0 1rem;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  margin: 0 0 0.5rem;
+}
+
+.hero p, .categories p, .detail p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.categories ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.categories li a {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.25rem;
+  padding-bottom: 3rem;
+}
+
+.lot, .detail {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
+  padding: 1.25rem;
+}
+
+.lot h3, .detail h1 {
+  font-family: var(--font-display);
+  margin: 0.35rem 0;
+}
+
+.meta { color: var(--muted); font-size: 0.9rem; margin: 0; }
+.price { color: var(--accent); font-size: 1.2rem; margin: 0.5rem 0; }
+.stock { font-size: 0.9rem; color: var(--muted); }
+
+.reviews { list-style: none; padding: 0; }
+.reviews li {
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 0;
+}
+
+.site-footer {
+  padding: 2rem 0 3rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}

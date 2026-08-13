@@ -1,0 +1,11 @@
+.venv
+.git
+__pycache__
+*.pyc
+*.docx
+*.pdf
+screenshots
+reports
+.env
+.DS_Store
+staticfiles

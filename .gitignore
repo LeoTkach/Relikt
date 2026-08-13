@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+*.sqlite3
+db.sqlite3
+
+# Env / secrets
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Reports (local only — keep docs/reports/*.py builders tracked)
+*.docx
+*.pdf
+screenshots/
+/reports/
+docs/reports/**/__pycache__/
+
+# Django
+staticfiles/
+media/

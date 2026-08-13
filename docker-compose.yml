@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-relikt}
+      POSTGRES_USER: ${POSTGRES_USER:-relikt}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relikt}
+    volumes:
+      - relikt_pg:/var/lib/postgresql/data
+    # Not published on host — avoids clash with local Postgres; web uses internal DNS `db`.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-relikt} -d ${POSTGRES_DB:-relikt}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-relikt-docker-dev}
+      DEBUG: ${DEBUG:-1}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      DATABASE_URL: postgres://${POSTGRES_USER:-relikt}:${POSTGRES_PASSWORD:-relikt}@db:5432/${POSTGRES_DB:-relikt}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-relikt}
+      POSTGRES_USER: ${POSTGRES_USER:-relikt}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relikt}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  relikt_pg:

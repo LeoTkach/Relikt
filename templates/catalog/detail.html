@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — Relikt{% endblock %}
+{% block content %}
+<article class="detail">
+  <p class="meta">{{ product.category.name }} · {{ product.brand }}{% if product.year %}, {{ product.year }}{% endif %}</p>
+  <h1>{{ product.name }}</h1>
+  <p class="price">{{ product.price }} ₴</p>
+  <p>{{ product.description }}</p>
+  <p class="stock">Залишок: {{ product.stock }}</p>
+
+  <h2>Відгуки</h2>
+  <ul class="reviews">
+    {% for r in product.reviews.all %}
+      <li>
+        <strong>{{ r.user.username }}</strong> — {{ r.rating }}/5
+        <p>{{ r.text }}</p>
+      </li>
+    {% empty %}
+      <li>Відгуків ще немає.</li>
+    {% endfor %}
+  </ul>
+  <p><a href="{% url 'catalog-list' %}">← До каталогу</a></p>
+</article>
+{% endblock %}

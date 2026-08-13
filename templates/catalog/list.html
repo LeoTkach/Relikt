@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Каталог — Relikt{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Relikt</h1>
+  <p>Відібрані лоти: механіка, кварц, кишенькові й військові інструменти.</p>
+</section>
+
+<section class="categories">
+  <h2>Категорії</h2>
+  <ul>
+    {% for c in categories %}
+      <li><a href="/api/products/?category={{ c.slug }}">{{ c.name }}</a></li>
+    {% empty %}
+      <li>Категорій ще немає.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="catalog">
+  <h2>Лоти в наявності</h2>
+  <div class="grid">
+    {% for p in products %}
+      <article class="lot">
+        <p class="meta">{{ p.category.name }} · {{ p.brand }}{% if p.year %}, {{ p.year }}{% endif %}</p>
+        <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
+        <p class="price">{{ p.price }} ₴</p>
+        <p class="stock">Залишок: {{ p.stock }}</p>
+      </article>
+    {% empty %}
+      <p>Каталог порожній. Запустіть <code>python manage.py seed</code>.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

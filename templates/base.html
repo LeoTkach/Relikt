@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Relikt{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/relikt.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'catalog-list' %}">Relikt</a>
+    <p class="tagline">Крамниця вінтажних годинників</p>
+    <nav>
+      <a href="{% url 'catalog-list' %}">Каталог</a>
+      <a href="/api/">API</a>
+      <a href="/admin/">Адмін</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <span>Relikt · вінтаж і механіка</span>
+  </footer>
+</body>
+</html>
