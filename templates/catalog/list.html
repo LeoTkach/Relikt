@@ -1,24 +1,36 @@
 {% extends "base.html" %}
 {% block title %}Каталог — Relikt{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>Relikt</h1>
-  <p>Відібрані лоти: механіка, кварц, кишенькові й військові інструменти.</p>
+<section class="page-intro">
+  <p class="hero-kicker">Каталог</p>
+  <h1>Лоти в наявності</h1>
+  <p>Шукайте за назвою, брендом або описом. Фільтр категорії лишається в URL.</p>
 </section>
 
-<section class="categories">
-  <h2>Категорії</h2>
-  <ul>
-    {% for c in categories %}
-      <li><a href="/api/products/?category={{ c.slug }}">{{ c.name }}</a></li>
-    {% empty %}
-      <li>Категорій ще немає.</li>
-    {% endfor %}
-  </ul>
+<section class="catalog-toolbar">
+  <form class="filters" method="get" action="{% url 'catalog-list' %}">
+    <label>
+      <span>Пошук</span>
+      <input class="field" type="search" name="q" value="{{ q }}" placeholder="напр. Omega, Політ…">
+    </label>
+    <label>
+      <span>Категорія</span>
+      <select class="field" name="category">
+        <option value="">Усі</option>
+        {% for c in categories %}
+          <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-primary" type="submit">Застосувати</button>
+    {% if q or selected_category %}
+      <a class="btn btn-ghost" href="{% url 'catalog-list' %}">Скинути</a>
+    {% endif %}
+  </form>
+  <p class="result-meta">Знайдено: {{ result_count }}</p>
 </section>
 
 <section class="catalog">
-  <h2>Лоти в наявності</h2>
   <div class="grid">
     {% for p in products %}
       <article class="lot">
@@ -26,9 +38,10 @@
         <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
         <p class="price">{{ p.price }} ₴</p>
         <p class="stock">Залишок: {{ p.stock }}</p>
+        <a class="lot-link" href="{% url 'catalog-detail' p.slug %}">Деталі →</a>
       </article>
     {% empty %}
-      <p>Каталог порожній. Запустіть <code>python manage.py seed</code>.</p>
+      <p class="empty">Нічого не знайдено. Змініть запит або <a href="{% url 'catalog-list' %}">скиньте фільтри</a>.</p>
     {% endfor %}
   </div>
 </section>

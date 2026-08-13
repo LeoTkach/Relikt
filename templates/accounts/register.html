@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Реєстрація — Relikt{% endblock %}
+{% block content %}
+<section class="auth-panel">
+  <p class="hero-kicker">Новий акаунт</p>
+  <h1>Реєстрація</h1>
+  <p class="auth-lead">Створіть профіль, щоб залишати заявки на лоти.</p>
+  <form method="post" class="auth-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      <label>
+        <span>{{ field.label }}</span>
+        {{ field }}
+        {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+        {% if field.help_text %}<span class="help">{{ field.help_text|safe }}</span>{% endif %}
+      </label>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Створити акаунт</button>
+  </form>
+  <p class="auth-links">
+    Вже є акаунт? <a href="{% url 'login' %}">Увійти</a>
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Relikt — майстерня вінтажних годинників{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block content %}
+<section class="hero hero-home" aria-label="Ательє">
+  <div class="hero-copy">
+    <p class="hero-kicker">З верстата майстра</p>
+    <h1>Механізми, відновлені вручну</h1>
+    <p>Відібрані лоти з перевіреним ходом — механіка, кишенькові, військові інструменти й класичний кварц.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'catalog-list' %}">Дивитись лоти</a>
+      <a class="btn btn-ghost" href="#atelier">Про майстерню</a>
+    </div>
+  </div>
+  <div class="hero-stage" aria-hidden="true">
+    <div class="watch-3d">
+      <div class="watch-case">
+        <div class="watch-bezel"></div>
+        <div class="watch-dial">
+          <span class="mark m12"></span>
+          <span class="mark m3"></span>
+          <span class="mark m6"></span>
+          <span class="mark m9"></span>
+          <div class="hand hour"></div>
+          <div class="hand minute"></div>
+          <div class="hand second"></div>
+          <div class="pivot"></div>
+        </div>
+      </div>
+      <div class="watch-strap top"></div>
+      <div class="watch-strap bottom"></div>
+    </div>
+    <img class="watch-fallback" src="{% static 'img/watch-fallback.svg' %}" alt="" width="280" height="320">
+  </div>
+</section>
+
+<section class="section featured">
+  <div class="section-head">
+    <h2>Вибрані лоти</h2>
+    <p>Поточні фаворити майстерні — стан перевірено, ціна прозора.</p>
+  </div>
+  <div class="grid featured-grid">
+    {% for p in featured %}
+      <article class="lot">
+        <p class="meta">{{ p.category.name }} · {{ p.brand }}{% if p.year %}, {{ p.year }}{% endif %}</p>
+        <h3><a href="{% url 'catalog-detail' p.slug %}">{{ p.name }}</a></h3>
+        <p class="price">{{ p.price }} ₴</p>
+        <a class="lot-link" href="{% url 'catalog-detail' p.slug %}">Відкрити лот →</a>
+      </article>
+    {% empty %}
+      <p>Лоти з’являться після <code>python manage.py seed</code>.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section atelier" id="atelier">
+  <div class="atelier-panel">
+    <p class="hero-kicker">Ательє</p>
+    <h2>Лампа, лупа, латунь і терпіння</h2>
+    <p>Relikt — не вітрина мас-маркету. Це стіл майстра: темне дерево, чорнило в журналі сервісу, скло з дрібними подряпинами й тепле світло над калібром. Кожен лот проходить огляд ходу, чистку й контроль герметичності там, де це доречно.</p>
+    <ul class="atelier-points">
+      <li>Ручний відбір і чесний опис стану</li>
+      <li>Сервіс механіки перед передачею</li>
+      <li>Документація й супровід покупця</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section categories">
+  <div class="section-head">
+    <h2>Категорії</h2>
+    <p>Оберіть епоху або тип — каталог збереже фільтр у адресі.</p>
+  </div>
+  <ul class="category-tiles">
+    {% for c in categories %}
+      <li>
+        <a href="{% url 'catalog-list' %}?category={{ c.slug }}">
+          <span class="tile-name">{{ c.name }}</span>
+          <span class="tile-desc">{{ c.description|truncatechars:72 }}</span>
+        </a>
+      </li>
+    {% empty %}
+      <li>Категорій ще немає.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section cta-band">
+  <div class="cta-inner">
+    <h2>Готові обрати свій механізм?</h2>
+    <p>Зареєструйтесь, щоб залишати заявки на лоти й бачити історію замовлень у кабінеті.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'register' %}">Створити акаунт</a>
+      <a class="btn btn-ghost" href="{% url 'catalog-list' %}">До каталогу</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
