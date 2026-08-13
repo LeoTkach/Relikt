@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:15
+    pull_policy: missing
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-relikt}
       POSTGRES_USER: ${POSTGRES_USER:-relikt}
@@ -15,7 +16,11 @@ services:
       retries: 10
 
   web:
-    build: .
+    image: relikt-web:latest
+    pull_policy: missing
+    build:
+      context: .
+      pull: false
     ports:
       - "8000:8000"
     environment:

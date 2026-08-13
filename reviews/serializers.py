@@ -37,4 +37,10 @@ class ReviewSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "Відгук можна залишити лише після покупки цього лоту."
             )
+        if self.instance is None and Review.objects.filter(
+            user=request.user, product=product
+        ).exists():
+            raise serializers.ValidationError(
+                "Ви вже залишили відгук на цей лот. Можна лише оновити існуючий."
+            )
         return attrs

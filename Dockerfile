@@ -1,4 +1,7 @@
-FROM alpine:3.21
+# Use a tag present in the local Docker cache. alpine:3.21 is not always
+# cached on this machine; alpine:latest is. Builds set pull=false in Compose
+# so offline work does not need Docker Hub DNS.
+FROM alpine:latest
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

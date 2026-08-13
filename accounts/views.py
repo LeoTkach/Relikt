@@ -148,6 +148,15 @@ def _overview_stats(user):
         {"name": r["product__category__name"] or "Інше", "count": r["c"]}
         for r in cat_rows
     ]
+    cat_max = max((c["count"] for c in categories), default=0) or 1
+    for row in categories:
+        row["pct"] = int(round((row["count"] / cat_max) * 100))
+
+    recent_activity = (
+        AuditEvent.objects.filter(user=user)
+        .order_by("-created_at")[:6]
+    )
+    spend_period_total = sum(m["total"] for m in months)
 
     return {
         "order_count": order_count,
@@ -158,6 +167,10 @@ def _overview_stats(user):
         "recent_order": recent_order,
         "chart_spend": months,
         "chart_categories": categories,
+        "chart_cat_max": cat_max,
+        "chart_spend_max": max_total,
+        "spend_period_total": spend_period_total,
+        "recent_activity": recent_activity,
     }
 
 
@@ -269,6 +282,7 @@ def account_overview(request):
             {
                 "order_count": stats["order_count"],
                 "total_spent": str(stats["total_spent"]),
+                "total_spent_display": uah(stats["total_spent"]),
                 "wishlist_count": stats["wishlist_count"],
                 "review_count": stats["review_count"],
                 "avg_rating": stats["avg_rating"],

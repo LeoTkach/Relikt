@@ -152,21 +152,25 @@
   // Dashboard overview refresh
   const overview = document.querySelector("[data-overview-stats]");
   if (overview) {
+    // Writing into [data-amount] keeps the sibling currency <span> in place; a
+    // whole-node textContent write would drop it and leave an unformatted value.
+    const setStat = (key, value) => {
+      if (value == null) return;
+      const el = overview.querySelector(`[data-stat="${key}"]`);
+      if (!el) return;
+      const amount = el.querySelector("[data-amount]");
+      (amount || el).textContent = value;
+    };
+
     fetch(location.pathname, { headers: jsonHeaders(), credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
-        const map = {
-          order_count: data.order_count,
-          total_spent: data.total_spent != null ? data.total_spent + " ₴" : null,
-          wishlist_count: data.wishlist_count,
-          review_count: data.review_count,
-          avg_rating: data.avg_rating != null ? data.avg_rating : "—",
-        };
-        Object.entries(map).forEach(([k, v]) => {
-          const el = overview.querySelector(`[data-stat="${k}"]`);
-          if (el && v != null) el.textContent = v;
-        });
+        setStat("order_count", data.order_count);
+        setStat("total_spent", data.total_spent_display);
+        setStat("wishlist_count", data.wishlist_count);
+        setStat("review_count", data.review_count);
+        setStat("avg_rating", data.avg_rating != null ? data.avg_rating : "—");
       })
       .catch(() => {});
   }

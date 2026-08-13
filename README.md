@@ -8,20 +8,56 @@ Postgres у Compose лише внутрішній (`db:5432`, без publish н�
 
 ## Запуск (основний спосіб)
 
+Повсякденний старт **без зайвого rebuild** (рекомендовано):
+
 ```bash
 cd ~/Relikt
-docker compose up --build
+chmod +x scripts/up.sh
+./scripts/up.sh
 ```
+
+Скрипт піднімає стек з уже зібраного `relikt-web:latest`. Rebuild робиться лише якщо образу немає або змінилися `Dockerfile` / `requirements.txt`.
+
+Еквівалент вручну, коли образ уже є:
+
+```bash
+docker compose up -d
+```
+
+Повний rebuild (коли змінили залежності або Dockerfile):
+
+```bash
+docker compose build --pull=false web
+docker compose up -d
+```
+
+`--pull=false` і `build.pull: false` у `docker-compose.yml` не тягнуть базовий образ з Docker Hub. База в Dockerfile — `alpine:latest` (має бути в локальному кеші).
+
+### Якщо Docker Hub / DNS недоступні
+
+Типова помилка:
+
+```text
+failed to resolve source metadata for docker.io/library/alpine:…
+lookup registry-1.docker.io: no such host
+```
+
+Тоді:
+
+1. Не запускайте `docker compose up --build` — він знову піде в registry.
+2. Перевірте локальний кеш: `docker images | egrep 'relikt-web|alpine|postgres'`.
+3. Підніміть уже зібране: `docker compose up -d` або `./scripts/up.sh`.
+4. Rebuild offline можливий лише якщо базовий `alpine:latest` (або той тег, що в `FROM`) уже є локально: `docker compose build --pull=false web`.
 
 Після старту:
 
 | URL | Опис |
 |-----|------|
-| http://localhost:8000/ | Каталог (UI) |
-| http://localhost:8000/api/ | REST API (browsable) |
-| http://localhost:8000/admin/ | Django admin |
+| http://127.0.0.1:8000/ | Вітрина / каталог |
+| http://127.0.0.1:8000/api/ | REST API (browsable) |
+| http://127.0.0.1:8000/admin/ | Django admin |
 
-Entrypoint чекає Postgres → `migrate` → `seed` → gunicorn.
+Entrypoint чекає Postgres → `migrate` → `seed` → `collectstatic` → gunicorn. Якщо migrate падає, сервер не стартує.
 
 ### Демо-акаунти
 
@@ -34,12 +70,12 @@ Entrypoint чекає Postgres → `migrate` → `seed` → gunicorn.
 
 ```bash
 # реєстрація
-curl -s -X POST http://localhost:8000/api/auth/register/ \
+curl -s -X POST http://127.0.0.1:8000/api/auth/register/ \
   -H 'Content-Type: application/json' \
   -d '{"username":"demo","email":"demo@relikt.local","password":"relikt12345"}'
 
 # логін
-curl -s -X POST http://localhost:8000/api/auth/login/ \
+curl -s -X POST http://127.0.0.1:8000/api/auth/login/ \
   -H 'Content-Type: application/json' \
   -d '{"username":"buyer","password":"relikt123"}'
 ```
@@ -50,7 +86,7 @@ curl -s -X POST http://localhost:8000/api/auth/login/ \
 |--------|---------|--------|
 | `/api/categories/`, `/api/products/` | всі | staff |
 | `/api/orders/` | власник / staff | авторизовані |
-| `/api/reviews/` | всі | авторизовані (свої) |
+| `/api/reviews/` | всі | авторизовані після покупки лота |
 
 ## Локально без Docker
 
@@ -65,6 +101,13 @@ cp .env.example .env
 python manage.py migrate
 python manage.py seed
 python manage.py runserver
+```
+
+## Тести
+
+```bash
+docker compose exec web python manage.py check
+docker compose exec web python manage.py test
 ```
 
 ## Звіт
@@ -82,8 +125,9 @@ config/          # settings, urls, JWT
 catalog/         # Category, Product + seed + UI views
 orders/          # Order, OrderItem
 reviews/         # Review
-accounts/        # register / me
-templates/       # мінімальний каталог
+accounts/        # auth, кабінет, логи
+templates/       # вітрина + dashboard
+scripts/up.sh    # старт без зайвого rebuild
 Dockerfile
 docker-compose.yml
 entrypoint.sh

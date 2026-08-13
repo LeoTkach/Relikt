@@ -48,8 +48,8 @@
   <div class="container reviews-panel">
     <h2>Відгуки</h2>
     <ul class="reviews" data-review-list>
-      {% for r in product.reviews.all %}
-        {% include "catalog/_review_item.html" with r=r verified=True %}
+      {% for item in reviews %}
+        {% include "catalog/_review_item.html" with r=item.obj verified=item.verified %}
       {% empty %}
         <li class="empty" data-reviews-empty>Відгуків ще немає.</li>
       {% endfor %}

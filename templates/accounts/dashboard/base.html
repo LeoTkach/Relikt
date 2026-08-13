@@ -7,17 +7,33 @@
       <p class="eyebrow">Кабінет</p>
       <div class="dash-user">
         <span class="dash-avatar" style="background: {{ profile.accent_color }}">{{ profile.initials }}</span>
-        <div>
+        <div class="dash-user-meta">
           <strong>{{ profile.display_name|default:user.username }}</strong>
           <p class="muted">{{ user_role }}</p>
         </div>
       </div>
-      <nav class="dash-nav">
+
+      <nav class="dash-nav" aria-label="Розділи кабінету">
+        <p class="dash-nav-label">Розділи</p>
         {% for name, label in dashboard_nav %}
-          <a href="{% url name %}" class="{% if dashboard_active == name %}is-active{% endif %}">{{ label }}</a>
+          {% if name != "staff-logs" %}
+            <a href="{% url name %}" class="{% if dashboard_active == name %}is-active{% endif %}">{{ label }}</a>
+          {% endif %}
+        {% endfor %}
+        {% for name, label in dashboard_nav %}
+          {% if name == "staff-logs" %}
+            <p class="dash-nav-label">Персонал</p>
+            <a href="{% url name %}" class="{% if dashboard_active == name %}is-active{% endif %}">{{ label }}</a>
+          {% endif %}
         {% endfor %}
       </nav>
+
+      <form class="dash-logout" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Вийти</button>
+      </form>
     </aside>
+
     <div class="dash-main">
       {% block dash_content %}{% endblock %}
     </div>

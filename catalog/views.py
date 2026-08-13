@@ -221,6 +221,10 @@ def catalog_detail(request, slug):
         .exclude(pk=product.pk)
         .select_related("category")[:3]
     )
+    reviews = [
+        {"obj": r, "verified": user_has_purchased(r.user, product)}
+        for r in product.reviews.all()
+    ]
     user_review = None
     in_wishlist = False
     can_review = False
@@ -237,6 +241,7 @@ def catalog_detail(request, slug):
         {
             "product": product,
             "related": related,
+            "reviews": reviews,
             "review_form": ReviewForm(instance=user_review) if can_review else None,
             "user_review": user_review,
             "can_review": can_review,

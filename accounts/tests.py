@@ -1,3 +1,3 @@
 from django.test import TestCase
 
-# Create your tests here.
+# Account access / stats coverage lives in catalog.tests.

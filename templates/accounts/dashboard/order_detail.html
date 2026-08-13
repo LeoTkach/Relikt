@@ -1,16 +1,34 @@
 {% extends "accounts/dashboard/base.html" %}
+{% load relikt_fmt %}
 {% block title %}Замовлення #{{ order.pk }} — Relikt{% endblock %}
 {% block dash_content %}
-  <p class="eyebrow">Замовлення</p>
-  <h1>#{{ order.pk }}</h1>
-  <p class="meta">{{ order.created_at|date:"d.m.Y H:i" }} · {{ order.get_status_display }}</p>
-  <ul class="order-items">
-    {% for item in order.items.all %}
-      <li>
-        <a href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a>
-        × {{ item.quantity }} — {{ item.unit_price }} ₴
-      </li>
-    {% endfor %}
-  </ul>
-  <p class="price price-lg">Разом: {{ order.total }} ₴</p>
+  <header class="dash-header">
+    <div>
+      <p class="eyebrow">Замовлення</p>
+      <h1>#{{ order.pk }}</h1>
+      <p class="muted">{{ order.created_at|date:"d.m.Y H:i" }} ·
+        <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+      </p>
+    </div>
+    <a class="btn btn-ghost" href="{% url 'account-orders' %}">Усі замовлення</a>
+  </header>
+
+  <article class="dash-panel">
+    <header class="dash-panel-head"><h2>Позиції</h2></header>
+    <ul class="data-list">
+      {% for item in order.items.all %}
+        <li class="data-row">
+          <div class="data-row-main">
+            <a class="data-row-title" href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a>
+            <span class="muted">× {{ item.quantity }} · {{ item.unit_price|uah_with_symbol }}</span>
+          </div>
+          <p class="price data-row-price">{{ item.line_total|uah_with_symbol }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="order-total">
+      <span>Разом</span>
+      <strong class="price price-lg">{{ order.total }} ₴</strong>
+    </div>
+  </article>
 {% endblock %}

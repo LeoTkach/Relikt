@@ -1,63 +1,157 @@
 {% extends "accounts/dashboard/base.html" %}
+{% load relikt_fmt %}
 {% block title %}Огляд — Relikt{% endblock %}
 {% block dash_content %}
-  <header class="dash-header" id="dash-overview">
-    <p class="eyebrow">Огляд</p>
-    <h1>Ваша майстерня</h1>
+  <header class="dash-header">
+    <div>
+      <p class="eyebrow">Огляд</p>
+      <h1>Ваша майстерня</h1>
+    </div>
+    <p class="dash-header-note muted">Підсумок покупок, обраного й активності в ательє.</p>
   </header>
-  <div class="stat-grid" data-overview-stats>
-    <article class="stat-card"><p class="meta">Замовлення</p><p class="stat-value" data-stat="order_count">{{ order_count }}</p></article>
-    <article class="stat-card"><p class="meta">Витрачено</p><p class="stat-value" data-stat="total_spent">{{ total_spent }} ₴</p></article>
-    <article class="stat-card"><p class="meta">Обране</p><p class="stat-value" data-stat="wishlist_count">{{ wishlist_count }}</p></article>
-    <article class="stat-card"><p class="meta">Відгуки</p><p class="stat-value" data-stat="review_count">{{ review_count }}</p></article>
-    <article class="stat-card"><p class="meta">Сер. оцінка</p><p class="stat-value" data-stat="avg_rating">{% if avg_rating %}{{ avg_rating }}{% else %}—{% endif %}</p></article>
+
+  <div class="metric-grid" data-overview-stats>
+    <article class="metric-card">
+      <p class="metric-label">Замовлення</p>
+      <p class="metric-value" data-stat="order_count">{{ order_count }}</p>
+      <p class="metric-hint">усі статуси, без скасованих</p>
+    </article>
+    <article class="metric-card">
+      <p class="metric-label">Витрачено</p>
+      <p class="metric-value metric-value-money" data-stat="total_spent">
+        <span class="metric-amount" data-amount>{{ total_spent|uah }}</span><span class="metric-unit">₴</span>
+      </p>
+      <p class="metric-hint">за весь час</p>
+    </article>
+    <article class="metric-card">
+      <p class="metric-label">Обране</p>
+      <p class="metric-value" data-stat="wishlist_count">{{ wishlist_count }}</p>
+      <p class="metric-hint">збережені лоти</p>
+    </article>
+    <article class="metric-card">
+      <p class="metric-label">Відгуки</p>
+      <p class="metric-value" data-stat="review_count">{{ review_count }}</p>
+      <p class="metric-hint">після покупок</p>
+    </article>
+    <article class="metric-card">
+      <p class="metric-label">Сер. оцінка</p>
+      <p class="metric-value" data-stat="avg_rating">{% if avg_rating %}{{ avg_rating }}{% else %}—{% endif %}</p>
+      <p class="metric-hint">з 5 можливих</p>
+    </article>
   </div>
 
   <div class="chart-grid">
-    <article class="account-card">
-      <h2>Витрати за місяцями</h2>
+    <article class="dash-panel">
+      <header class="dash-panel-head">
+        <div>
+          <h2>Витрати за місяцями</h2>
+          <p class="muted">Останні 6 місяців · {{ spend_period_total|uah }}&nbsp;₴</p>
+        </div>
+      </header>
       {% if chart_spend %}
-        <svg class="chart-svg" viewBox="0 0 360 170" role="img" aria-label="Витрати за місяцями">
-          {% for row in chart_spend %}
-            <rect x="{{ row.bar_x }}" y="{{ row.bar_y }}" width="32" height="{{ row.bar_height|default:0 }}" fill="var(--color-accent)" opacity="0.85">
-              <title>{{ row.label }}: {{ row.total }} ₴</title>
-            </rect>
-            <text x="{{ row.bar_x }}" y="150" font-size="10" fill="var(--color-text-muted)">{{ row.label }}</text>
-          {% endfor %}
-        </svg>
-        <ul class="muted chart-legend">
-          {% for row in chart_spend %}
-            <li>{{ row.label }} — {{ row.total }} ₴</li>
-          {% endfor %}
-        </ul>
+        <div class="chart-frame">
+          <svg class="chart-svg" viewBox="0 0 360 180" role="img" aria-label="Витрати за місяцями">
+            <line x1="16" y1="24" x2="344" y2="24" class="chart-gridline" />
+            <line x1="16" y1="56" x2="344" y2="56" class="chart-gridline" />
+            <line x1="16" y1="88" x2="344" y2="88" class="chart-gridline" />
+            <line x1="16" y1="120" x2="344" y2="120" class="chart-baseline" />
+            {% for row in chart_spend %}
+              {% if row.bar_height %}
+                <rect
+                  class="chart-bar"
+                  x="{{ row.bar_x }}"
+                  y="{{ row.bar_y }}"
+                  width="36"
+                  height="{{ row.bar_height }}"
+                  rx="2"
+                >
+                  <title>{{ row.label }}: {{ row.total }} ₴</title>
+                </rect>
+              {% else %}
+                <rect class="chart-bar is-empty" x="{{ row.bar_x }}" y="116" width="36" height="4" rx="1">
+                  <title>{{ row.label }}: 0 ₴</title>
+                </rect>
+              {% endif %}
+              <text class="chart-label" x="{{ row.bar_x|add:18 }}" y="148" text-anchor="middle">{{ row.label }}</text>
+            {% endfor %}
+          </svg>
+        </div>
       {% else %}
-        <p class="empty">Немає даних для графіка витрат.</p>
+        <div class="dash-empty">
+          <p>Ще немає витрат для графіка.</p>
+          <a class="btn btn-ghost" href="{% url 'catalog-list' %}">До каталогу</a>
+        </div>
       {% endif %}
     </article>
-    <article class="account-card">
-      <h2>Замовлення за категоріями</h2>
+
+    <article class="dash-panel">
+      <header class="dash-panel-head">
+        <div>
+          <h2>Замовлення за категоріями</h2>
+          <p class="muted">Частка позицій у ваших лотах</p>
+        </div>
+      </header>
       {% if chart_categories %}
         <ul class="cat-bars">
           {% for row in chart_categories %}
             <li>
-              <span>{{ row.name }}</span>
-              <span class="bar-track"><span class="bar" style="width: {% widthratio row.count 5 100 %}%"></span></span>
-              <strong>{{ row.count }}</strong>
+              <div class="cat-bars-meta">
+                <span>{{ row.name }}</span>
+                <strong>{{ row.count }}</strong>
+              </div>
+              <span class="bar-track" aria-hidden="true">
+                <span class="bar" style="width: {{ row.pct }}%"></span>
+              </span>
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p class="empty">Категорії з’являться після покупок.</p>
+        <div class="dash-empty">
+          <p>Категорії з’являться після перших покупок.</p>
+        </div>
       {% endif %}
     </article>
   </div>
 
-  <article class="account-card">
-    <h2>Останнє замовлення</h2>
-    {% if recent_order %}
-      <p><a href="{% url 'account-order-detail' recent_order.pk %}">#{{ recent_order.pk }}</a> · {{ recent_order.get_status_display }} · {{ recent_order.total }} ₴</p>
-    {% else %}
-      <p class="empty">Замовлень ще немає.</p>
-    {% endif %}
-  </article>
+  <div class="dash-split">
+    <article class="dash-panel">
+      <header class="dash-panel-head">
+        <h2>Останнє замовлення</h2>
+      </header>
+      {% if recent_order %}
+        <div class="recent-order">
+          <div>
+            <a class="recent-order-id" href="{% url 'account-order-detail' recent_order.pk %}">#{{ recent_order.pk }}</a>
+            <span class="badge badge-{{ recent_order.status }}">{{ recent_order.get_status_display }}</span>
+          </div>
+          <p class="muted">{{ recent_order.created_at|date:"d.m.Y H:i" }}</p>
+          <p class="price">{{ recent_order.total }} ₴</p>
+          <a class="btn btn-ghost" href="{% url 'account-order-detail' recent_order.pk %}">Деталі</a>
+        </div>
+      {% else %}
+        <div class="dash-empty">
+          <p>Замовлень ще немає.</p>
+          <a class="btn btn-primary" href="{% url 'catalog-list' %}">Обрати лот</a>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="dash-panel">
+      <header class="dash-panel-head">
+        <h2>Недавня активність</h2>
+      </header>
+      {% if recent_activity %}
+        <ul class="activity-list">
+          {% for e in recent_activity %}
+            <li>
+              <span class="activity-when">{{ e.created_at|date:"d.m H:i" }}</span>
+              <span class="activity-what">{{ e.get_action_display }}{% if e.message %} — {{ e.message }}{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="dash-empty"><p>Подій ще немає.</p></div>
+      {% endif %}
+    </article>
+  </div>
 {% endblock %}

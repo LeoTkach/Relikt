@@ -1,23 +1,37 @@
 {% extends "accounts/dashboard/base.html" %}
 {% block title %}Відгуки — Relikt{% endblock %}
 {% block dash_content %}
-  <p class="eyebrow">Відгуки</p>
-  <h1>Ваші відгуки</h1>
-  <ul class="reviews">
-    {% for r in reviews %}
-      <li>
-        <strong><a href="{% url 'catalog-detail' r.product.slug %}">{{ r.product.name }}</a></strong>
-        — {{ r.rating }}/5
-        <span class="badge">Перевірена купівля</span>
-        <p>{{ r.text }}</p>
-        <form method="post">
-          {% csrf_token %}
-          <input type="hidden" name="review_id" value="{{ r.pk }}">
-          <button class="btn btn-ghost" name="action" value="delete" type="submit">Видалити</button>
-        </form>
-      </li>
-    {% empty %}
-      <li class="empty">Відгуків ще немає. Вони доступні після покупки лоту.</li>
-    {% endfor %}
-  </ul>
+  <header class="dash-header">
+    <div>
+      <p class="eyebrow">Відгуки</p>
+      <h1>Ваші відгуки</h1>
+    </div>
+  </header>
+
+  <article class="dash-panel">
+    {% if reviews %}
+      <ul class="data-list review-manage-list">
+        {% for item in reviews %}
+          <li class="data-row review-manage-row">
+            <div class="data-row-main">
+              <a class="data-row-title" href="{% url 'catalog-detail' item.obj.product.slug %}">{{ item.obj.product.name }}</a>
+              <span class="badge">{{ item.obj.rating }}/5</span>
+              {% if item.verified %}<span class="badge badge-verified">Перевірена купівля</span>{% endif %}
+              <p class="review-text">{{ item.obj.text }}</p>
+            </div>
+            <form method="post" class="inline-form">
+              {% csrf_token %}
+              <input type="hidden" name="review_id" value="{{ item.obj.pk }}">
+              <button class="btn btn-ghost" name="action" value="delete" type="submit">Видалити</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="dash-empty">
+        <p>Відгуків ще немає. Вони доступні після покупки лоту.</p>
+        <a class="btn btn-ghost" href="{% url 'account-orders' %}">Мої замовлення</a>
+      </div>
+    {% endif %}
+  </article>
 {% endblock %}

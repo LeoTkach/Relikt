@@ -24,11 +24,27 @@
 
 {% if landing_stats %}
 <section class="section">
-  <div class="container stat-grid">
-    <article class="stat-card"><p class="meta">Лоти</p><p class="stat-value">{{ landing_stats.lots_count }}</p></article>
-    <article class="stat-card"><p class="meta">Категорії</p><p class="stat-value">{{ landing_stats.categories_count }}</p></article>
-    <article class="stat-card"><p class="meta">Замовлення</p><p class="stat-value">{{ landing_stats.orders_count }}</p></article>
-    <article class="stat-card"><p class="meta">Сер. оцінка</p><p class="stat-value">{% if landing_stats.reviews_avg %}{{ landing_stats.reviews_avg }}{% else %}—{% endif %}</p></article>
+  <div class="container metric-grid metric-grid-home">
+    <article class="metric-card">
+      <p class="metric-label">Лоти</p>
+      <p class="metric-value">{{ landing_stats.lots_count }}</p>
+      <p class="metric-hint">активні в каталозі</p>
+    </article>
+    <article class="metric-card">
+      <p class="metric-label">Категорії</p>
+      <p class="metric-value">{{ landing_stats.categories_count }}</p>
+      <p class="metric-hint">епохи й типи</p>
+    </article>
+    <article class="metric-card">
+      <p class="metric-label">Замовлення</p>
+      <p class="metric-value">{{ landing_stats.orders_count }}</p>
+      <p class="metric-hint">без скасованих</p>
+    </article>
+    <article class="metric-card">
+      <p class="metric-label">Сер. оцінка</p>
+      <p class="metric-value">{% if landing_stats.reviews_avg %}{{ landing_stats.reviews_avg }}{% else %}—{% endif %}</p>
+      <p class="metric-hint">з відгуків покупців</p>
+    </article>
   </div>
 </section>
 {% endif %}
