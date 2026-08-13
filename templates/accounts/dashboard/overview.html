@@ -18,9 +18,7 @@
     </article>
     <article class="metric-card">
       <p class="metric-label">Витрачено</p>
-      <p class="metric-value metric-value-money" data-stat="total_spent">
-        <span class="metric-amount" data-amount>{{ total_spent|uah }}</span><span class="metric-unit">₴</span>
-      </p>
+      <p class="metric-value metric-value-money" data-stat="total_spent"><span class="metric-amount" data-amount>{{ total_spent|uah }}</span><span class="metric-unit">₴</span></p>
       <p class="metric-hint">за весь час</p>
     </article>
     <article class="metric-card">
@@ -125,7 +123,7 @@
             <span class="badge badge-{{ recent_order.status }}">{{ recent_order.get_status_display }}</span>
           </div>
           <p class="muted">{{ recent_order.created_at|date:"d.m.Y H:i" }}</p>
-          <p class="price">{{ recent_order.total }} ₴</p>
+          <p class="price">{{ recent_order.total|uah }}&nbsp;₴</p>
           <a class="btn btn-ghost" href="{% url 'account-order-detail' recent_order.pk %}">Деталі</a>
         </div>
       {% else %}
