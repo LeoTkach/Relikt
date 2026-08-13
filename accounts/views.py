@@ -112,11 +112,30 @@ def _overview_stats(user):
         if row["month"]
     }
     now = timezone.now()
-    for i in range(5, -1, -1):
-        dt = (now.replace(day=1) - timedelta(days=30 * i)).replace(day=1)
+    cursor = now.replace(day=1)
+    month_points = []
+    for _ in range(6):
+        month_points.append(cursor)
+        cursor = (cursor - timedelta(days=1)).replace(day=1)
+    month_points.reverse()
+    max_total = (
+        max((spend_map.get(dt.strftime("%Y-%m"), 0.0) for dt in month_points), default=0.0)
+        or 1.0
+    )
+    for idx, dt in enumerate(month_points):
         key = dt.strftime("%Y-%m")
-        label = dt.strftime("%m.%Y")
-        months.append({"key": key, "label": label, "total": spend_map.get(key, 0.0)})
+        total = spend_map.get(key, 0.0)
+        height = int(round((total / max_total) * 110)) if total else 0
+        months.append(
+            {
+                "key": key,
+                "label": dt.strftime("%m.%Y"),
+                "total": total,
+                "bar_height": height,
+                "bar_y": 120 - height,
+                "bar_x": 20 + idx * 55,
+            }
+        )
 
     cat_rows = (
         OrderItem.objects.filter(order__user=user)

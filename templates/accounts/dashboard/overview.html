@@ -19,12 +19,10 @@
       {% if chart_spend %}
         <svg class="chart-svg" viewBox="0 0 360 170" role="img" aria-label="Витрати за місяцями">
           {% for row in chart_spend %}
-            <g transform="translate({{ forloop.counter0|add:1 }}5,0)">
-              <rect x="0" y="{{ 120 }}" width="32" height="4" fill="var(--color-accent)" opacity="0.85">
-                <title>{{ row.label }}: {{ row.total }} ₴</title>
-              </rect>
-              <text x="0" y="150" font-size="10" fill="var(--color-text-muted)">{{ row.label }}</text>
-            </g>
+            <rect x="{{ row.bar_x }}" y="{{ row.bar_y }}" width="32" height="{{ row.bar_height|default:0 }}" fill="var(--color-accent)" opacity="0.85">
+              <title>{{ row.label }}: {{ row.total }} ₴</title>
+            </rect>
+            <text x="{{ row.bar_x }}" y="150" font-size="10" fill="var(--color-text-muted)">{{ row.label }}</text>
           {% endfor %}
         </svg>
         <ul class="muted chart-legend">
