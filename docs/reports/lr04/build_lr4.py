@@ -9,6 +9,11 @@ ROOT = Path(__file__).resolve().parents[3]
 REPORTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPORTS))
 
+# Локальний пакет zvit (спільний для звітів ВМПтФ).
+ZVIT = Path.home() / "zvit"
+if ZVIT.exists():
+    sys.path.insert(0, str(ZVIT))
+
 from zvit import (  # noqa: E402
     ReviewerInfo,
     StudentInfo,
@@ -55,10 +60,11 @@ def main() -> None:
     p(
         builder,
         "Метою роботи є реалізація інтернет-магазину за методичкою лабораторної "
-        "роботи №4: схема бази даних, ORM CRUD через REST API, оптимізація "
-        "запитів, JWT-автентифікація та розгортання через Docker Compose з "
-        "PostgreSQL. Обрано бренд Relikt — крамниця вінтажних годинників і "
-        "дрібної механіки (категорії за епохами/типами, лоти, замовлення, відгуки).",
+        "роботи №4 на чотирьох рівнях: схема бази даних, ORM CRUD через REST API, "
+        "оптимізація запитів, JWT-автентифікація з розмежуванням прав. Обрано "
+        "бренд Relikt - ательє вінтажних годинників: каталог лотів, замовлення, "
+        "відгуки лише після покупки, кабінет покупця з аналітикою та staff-моніторинг "
+        "запитів і аудит-подій. Розгортання - Docker Compose з PostgreSQL.",
     )
 
     section_gap(builder)
@@ -66,146 +72,252 @@ def main() -> None:
     p(
         builder,
         "Проєкт зібрано в репозиторії Relikt (Django 5, Django REST Framework, "
-        "SimpleJWT, PostgreSQL 16, Gunicorn). Звіти DOCX/PDF і скріни в git "
-        "не потрапляють — лише локально.",
+        "SimpleJWT, PostgreSQL 15, Gunicorn, WhiteNoise). Нижче - продукт у "
+        "порядку користування: спочатку вітрина й каталог, далі лот і відгуки, "
+        "автентифікація, кабінет, staff-логи, а тоді технічні рівні методички "
+        "(схема БД, ORM/API, оптимізація, безпека) і інфраструктура. Звіти "
+        "DOCX/PDF і скріни в git не потрапляють - лише локально.",
     )
-    p(builder, "Запуск (основний спосіб):")
+    p(builder, "Запуск:")
     code(
         builder,
         """cd ~/Relikt
 docker compose up --build
-# каталог: http://localhost:8000/
-# API:     http://localhost:8000/api/
-# admin:   http://localhost:8000/admin/""",
+# вітрина:  http://127.0.0.1:8000/
+# API:      http://127.0.0.1:8000/api/
+# admin:    http://127.0.0.1:8000/admin/
+# демо:     buyer / relikt123, staff / relikt123""",
+    )
+
+    # —— Product walkthrough ——
+    section_gap(builder)
+    h(builder, "2.1 Головна сторінка й дизайн-система")
+    p(
+        builder,
+        "Лендінг (рис. 1) читає контент із БД (singleton SiteSettings, послуги "
+        "AtelierService, відгуки Testimonial, FAQItem) і агрегати з каталогу "
+        "(кількість лотів, категорій, замовлень, середня оцінка). У шапці бренд "
+        "Relikt зʼявляється один раз; H1 - заголовок ательє з налаштувань, без "
+        "дубльованої назви бренду. Візуально - темне дерево / латунь / чорнило: "
+        "шари токенів у static/css/tokens.css (примітиви → семантика → "
+        "компоненти в relikt.css), єдиний .container з --content-max і "
+        "--gutter, вертикальний ритм --space-section / --space-block. Hero - "
+        "офлайн SVG-годинник (partials/watch.html) з легким tilt, без CDN.",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris1_landing.png",
+        "Рис. 1 - Вітрина Relikt: hero, агрегати й блоки з CMS",
     )
 
     section_gap(builder)
-    h(builder, "2.1 Схема бази даних (рівень 1)")
+    h(builder, "2.2 Каталог: пошук, фільтри, сортування")
     p(
         builder,
-        "П’ять сутностей предметної області плюс проміжна таблиця OrderItem "
-        "для зв’язку M2M «замовлення ↔ товари»: User (Django auth), Category, "
-        "Product, Order, Review, OrderItem. Зовнішні ключі з PROTECT/CASCADE, "
-        "обмеження CheckConstraint на ціну й кількість, UniqueConstraint на "
-        "відгук (user+product) і позицію (order+product). Демо-дані вносить "
-        "management-команда seed (staff/buyer, категорії, лоти, відгуки, "
-        "демо-замовлення).",
+        "Каталог (/catalog/) підтримує query-параметри q, category, sort, "
+        "price_min, price_max, page. Результати пагінуються; стан фільтрів "
+        "тримається в URL. Для авторизованих користувачів static/js/relikt.js "
+        "оновлює сітку через fetch + pushState; без JavaScript форма й "
+        "посилання пагінації працюють звичайним GET. Картки лотів без "
+        "лівого accent-stripe - лише типографіка й метадані.",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris2_catalog_filters.png",
+        "Рис. 2 - Каталог з пошуком, категорією, сортуванням і ціною",
+    )
+
+    section_gap(builder)
+    h(builder, "2.3 Сторінка лота, замовлення й відгуки")
+    p(
+        builder,
+        "Деталь лота показує бренд, рік, механізм, діаметр, референс, стан, "
+        "залишок і ціну. Авторизований покупець оформлює замовлення з "
+        "кількістю (перевірка stock) або додає лот в WishlistItem. Відгук "
+        "доступний лише якщо є OrderItem цього продукту в нескасованому "
+        "замовленні користувача (user_has_purchased); інакше - пояснення. "
+        "У списку відгуків - позначка перевіреної покупки. Той самий rule "
+        "діє в DRF ReviewSerializer / HasPurchasedProduct.",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris3_product_reviews.png",
+        "Рис. 3 - Лот Політ «Штурманские» зі специфікацією й відгуками",
+    )
+
+    section_gap(builder)
+    h(builder, "2.4 Реєстрація, вхід і скидання пароля")
+    p(
+        builder,
+        "Сесійні екрани Django: /accounts/login/, /accounts/register/, "
+        "/accounts/password-reset/ (рис. 4-5). Після реєстрації користувач "
+        "одразу входить у сесію; сигнал створює UserProfile (роль buyer/"
+        "staff, відображуване імʼя, місто, телефон). Скидання пароля йде "
+        "через console EmailBackend; у DEBUG на сторінці done показується "
+        "лінк підтвердження для лабораторної перевірки. Паралельно API "
+        "SimpleJWT: /api/auth/register/, /api/auth/login/, refresh, me.",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris4_login.png",
+        "Рис. 4 - Форма входу (buyer / staff)",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris5_register.png",
+        "Рис. 5 - Реєстрація нового акаунта",
+    )
+
+    section_gap(builder)
+    h(builder, "2.5 Кабінет покупця: огляд і розділи")
+    p(
+        builder,
+        "Зона /account/* захищена login_required: анонім отримує редірект "
+        "на вхід. Навігація кабінету: Огляд, Замовлення, Обране, Відгуки, "
+        "Профіль, Безпека; для is_staff додається Моніторинг. Огляд "
+        "(рис. 6) зводить кількість замовлень, суму витрат, обране, "
+        "відгуки, середню оцінку; SVG-графік витрат за місяцями й бари "
+        "за категоріями будуються на сервері без зовнішніх CDN. Розділ "
+        "«Замовлення» (рис. 7) і order detail показують лише власні "
+        "записи користувача.",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris6_dashboard_overview.png",
+        "Рис. 6 - Огляд кабінету: статистики й графіки",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris7_dashboard_orders.png",
+        "Рис. 7 - Список замовлень у кабінеті",
+    )
+
+    section_gap(builder)
+    h(builder, "2.6 Staff-моніторинг і аудит")
+    p(
+        builder,
+        "Middleware RequestLogMiddleware пише шлях, метод, статус, "
+        "тривалість, IP і user-agent у RequestLog. Бізнес-події "
+        "(login/logout/register, замовлення, відгук, wishlist, профіль) "
+        "йдуть у AuditEvent через accounts.audit.log_audit. Сторінка "
+        "/account/logs/ (рис. 8) доступна лише staff (анонім - редірект, "
+        "звичайний buyer - 403): фільтри за користувачем, статусом і "
+        "датами, пагінація request/audit-журналів, summary volume/avg ms. "
+        "У Django admin логи - read-only.",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris8_staff_logs.png",
+        "Рис. 8 - Моніторинг: логи запитів і аудит-події",
+    )
+
+    # —— Methodology levels ——
+    section_gap(builder)
+    h(builder, "2.7 Схема бази даних (рівень 1)")
+    p(
+        builder,
+        "Доменні сутності: Category, Product (механізм, розмір корпусу, "
+        "референс, стан, фото, is_featured), WishlistItem, Order, "
+        "OrderItem, Review; контент лендінгу - SiteSettings, "
+        "AtelierService, Testimonial, FAQItem; акаунт і спостереження - "
+        "UserProfile, RequestLog, AuditEvent. Звʼязки: Category 1-N "
+        "Product; User 1-N Order / Review / WishlistItem; Order 1-N "
+        "OrderItem N-1 Product; User 1-1 UserProfile. Обмеження: "
+        "CheckConstraint на ціну, UniqueConstraint на відгук "
+        "(user+product) і wishlist (user+product), PROTECT на категорію "
+        "й товар у позиції замовлення. Демо наповнює management-команда "
+        "seed.",
     )
     code(
         builder,
-        """User ||--o{ Order
-User ||--o{ Review
+        """User ||--|| UserProfile
+User ||--o{ Order ||--o{ OrderItem }o--|| Product
+User ||--o{ Review }o--|| Product
+User ||--o{ WishlistItem }o--|| Product
 Category ||--o{ Product
-Order ||--o{ OrderItem
-Product ||--o{ OrderItem
-Product ||--o{ Review""",
-    )
-    add_figure_if_exists(
-        builder,
-        SCREENSHOTS / "ris1_catalog.png",
-        "Рис. 1 — Каталог Relikt (UI після seed)",
+SiteSettings (singleton) | AtelierService | Testimonial | FAQItem
+User ||--o{ RequestLog
+User ||--o{ AuditEvent""",
     )
 
     section_gap(builder)
-    h(builder, "2.2 ORM CRUD і REST API (рівень 2)")
+    h(builder, "2.8 ORM CRUD і REST API (рівень 2)")
     p(
         builder,
-        "Моделі реалізовано в apps catalog, orders, reviews. ViewSet-и DRF "
-        "дають create/retrieve/update/partial_update/destroy для категорій, "
-        "товарів, замовлень і відгуків. Ендпоінти: /api/categories/, "
-        "/api/products/, /api/orders/, /api/reviews/. Створення замовлення "
-        "приймає вкладений список items; unit_price і total рахуються на "
-        "сервері з поточної ціни Product.",
-    )
-    add_figure_if_exists(
-        builder,
-        SCREENSHOTS / "ris2_api.png",
-        "Рис. 2 — Browsable API /api/",
-    )
-
-    section_gap(builder)
-    h(builder, "2.3 Оптимізація запитів (рівень 3)")
-    p(
-        builder,
-        "На моделях додано db_index і Meta.indexes (slug, brand, status, "
-        "складні індекси category+is_active, user+status тощо). У "
-        "ProductViewSet — select_related(\"category\") і "
-        "prefetch_related(\"reviews\"); у OrderViewSet — select_related(\"user\") "
-        "і prefetch_related(\"items__product\", \"items__product__category\"); "
-        "у ReviewViewSet — select_related(\"user\", \"product\", "
-        "\"product__category\"). UI каталогу використовує ті самі прийоми.",
-    )
-
-    section_gap(builder)
-    h(builder, "2.4 JWT-автентифікація (рівень 4)")
-    p(
-        builder,
-        "Підключено SimpleJWT: /api/auth/register/, /api/auth/login/, "
-        "/api/auth/refresh/, /api/auth/me/. Категорії й товари: читання "
-        "відкрите, зміна — лише is_staff (IsStaffOrReadOnly). Замовлення — "
-        "лише для авторизованих; об’єкт бачить власник або staff. Відгуки: "
-        "читання всім, створення/редагування — авторизований власник "
-        "(або staff). Демо: staff/relikt123, buyer/relikt123.",
+        "Apps catalog, orders, reviews, accounts. DRF ViewSet-и на "
+        "/api/categories/, /api/products/, /api/orders/, /api/reviews/ "
+        "дають повний CRUD. Створення замовлення приймає вкладені items; "
+        "unit_price і total рахуються на сервері з поточної ціни Product. "
+        "Паралельно HTML-views виконують ті самі операції формами "
+        "(order, review, wishlist) з JSON-відповіддю для AJAX.",
     )
     code(
         builder,
-        """curl -X POST http://localhost:8000/api/auth/login/ \\
+        """curl -X POST http://127.0.0.1:8000/api/auth/login/ \\
   -H 'Content-Type: application/json' \\
   -d '{"username":"buyer","password":"relikt123"}'
 # Authorization: Bearer <access>""",
     )
-    add_figure_if_exists(
+
+    section_gap(builder)
+    h(builder, "2.9 Оптимізація запитів (рівень 3)")
+    p(
         builder,
-        SCREENSHOTS / "ris3_jwt.png",
-        "Рис. 3 — Отримання JWT (login)",
+        "Індекси на slug/name категорії; category+is_active, price, slug, "
+        "is_featured+is_active продукту; user+status і created_at "
+        "замовлення; product+created_at і rating відгуку; складені індекси "
+        "RequestLog/AuditEvent. У вибірках: ProductViewSet і UI - "
+        "select_related(\"category\") + prefetch_related(\"reviews\"); "
+        "OrderViewSet - select_related(\"user\") + "
+        "prefetch_related(\"items__product\"); ReviewViewSet - "
+        "select_related(\"user\", \"product\", \"product__category\"); "
+        "кабінет і staff-логи - select_related на user/product.",
     )
 
     section_gap(builder)
-    h(builder, "2.5 Docker Compose")
+    h(builder, "2.10 Безпека та розмежування прав (рівень 4)")
     p(
         builder,
-        "Dockerfile на базі python:3.12-slim встановлює залежності з "
-        "requirements.txt. docker-compose.yml піднімає сервіси db "
-        "(Postgres 15, volume relikt_pg, host-порт 5433) і web (порт 8000). Entrypoint "
-        "чекає готовності Postgres, виконує migrate, seed, collectstatic "
-        "і стартує gunicorn. Це основний спосіб здачі й демонстрації.",
+        "JWT (SimpleJWT) для API; сесійна автентифікація для HTML. "
+        "Категорії/товари: читання відкрите, зміна - IsStaffOrReadOnly. "
+        "Замовлення - лише авторизований власник (або staff). Відгуки: "
+        "читання всім; create/update - лише після покупки лота. Кабінет "
+        "- login_required; /account/logs/ - лише is_staff (403 для "
+        "buyer). CSRF на формах; AJAX надсилає X-CSRFToken. Логування "
+        "django.request / accounts.request / accounts.audit у stdout "
+        "контейнера.",
+    )
+
+    section_gap(builder)
+    h(builder, "2.11 Docker Compose й entrypoint")
+    p(
+        builder,
+        "Сервіси: db (postgres:15, volume relikt_pg, порт лише всередині "
+        "мережі compose) і web (build ., publish 8000). Entrypoint чекає "
+        "Postgres, виконує migrate (при помилці - exit 1, сервер не "
+        "стартує), seed, collectstatic, потім gunicorn. Моделі й "
+        "міграції завжди йдуть одним комітом, щоб схема не відставала "
+        "від коду.",
     )
     code(
         builder,
         """services:
-  db:   postgres:15   # host 5433→5432
-  web:  build: .  ports: "8000:8000"
-# entrypoint: wait → migrate → seed → gunicorn""",
-    )
-    add_figure_if_exists(
-        builder,
-        SCREENSHOTS / "ris4_docker_ps.png",
-        "Рис. 4 — docker compose ps",
-    )
-
-    section_gap(builder)
-    h(builder, "2.6 Мінімальний UI каталогу")
-    p(
-        builder,
-        "Для скрінів додано Django-шаблони: головна сторінка зі списком "
-        "лотів і сторінка деталі з відгуками. Стилі — темна «вінтажна» "
-        "палітра без окремого React-storefront (поза скоупом).",
-    )
-    add_figure_if_exists(
-        builder,
-        SCREENSHOTS / "ris5_detail.png",
-        "Рис. 5 — Сторінка лота з відгуками",
+  db:  postgres:15   # internal DNS: db
+  web: build: .  ports: "8000:8000"
+# entrypoint: wait → migrate → seed → collectstatic → gunicorn""",
     )
 
     section_gap(builder)
     h(builder, "3 Висновки")
     p(
         builder,
-        "Реалізовано інтернет-магазин Relikt: схема з 5 сутностей + OrderItem, "
-        "CRUD REST API, індекси й select_related/prefetch_related, JWT з "
-        "ролями buyer/staff, демо-сід і Docker Compose (web + Postgres 15). "
-        "Тема відповідає методичці ЛР №4; оплата й React-вітрина навмисно "
-        "не входили до скоупу.",
+        "Реалізовано інтернет-магазин Relikt: CMS-лендінг і каталог з "
+        "фільтрами, лоти з purchase-gated відгуками, кабінет зі "
+        "статистикою й графіками, staff-моніторинг RequestLog/AuditEvent, "
+        "JWT API, індекси й select_related/prefetch_related, Docker "
+        "Compose (web + Postgres 15). Дизайн - шари CSS-токенів і єдиний "
+        "container; AJAX підсилює UX без блокування звичайних форм. Тема "
+        "відповідає методичці ЛР №4.",
     )
 
     path = builder.save(OUT_DOCX)
