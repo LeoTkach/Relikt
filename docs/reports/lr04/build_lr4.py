@@ -93,7 +93,7 @@ docker compose up --build
     p(
         builder,
         "Сесійні екрани Django: /accounts/login/, /accounts/register/, "
-        "/accounts/password-reset/ (рис. 1-2). Після реєстрації користувач "
+        "/accounts/password-reset/ (рис. 1, 2). Після реєстрації користувач "
         "одразу входить у сесію; сигнал створює UserProfile (роль buyer/"
         "staff, відображуване імʼя, місто, телефон). Скидання пароля йде "
         "через console EmailBackend; у DEBUG на сторінці done показується "
@@ -127,12 +127,22 @@ docker compose up --build
         "не на primitive-рампи. Єдиний .container з --content-max і "
         "--gutter, вертикальний ритм --space-section / --space-block. "
         "Hero - офлайн SVG-годинник (partials/watch.html) з легким tilt, "
-        "без CDN.",
+        "без CDN (рис. 3-5).",
     )
     add_figure_if_exists(
         builder,
         SCREENSHOTS / "ris3_landing.png",
-        "Рис. 3 - Hero, агрегати каталогу й блоки CMS",
+        "Рис. 3 - Hero лендінгу: заголовок ательє, CTA й SVG-годинник",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris3b_landing_mid.png",
+        "Рис. 4 - Картки агрегатів (8 лотів, 5 категорій, сер. оцінка 4,5) і блок «На вітрині»",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris3c_landing_lower.png",
+        "Рис. 5 - FAQ: відгук лише після підтвердженого замовлення, CTA консультації",
     )
 
     section_gap(builder)
@@ -144,12 +154,18 @@ docker compose up --build
         "стан фільтрів тримається в URL. static/js/relikt.js оновлює сітку "
         "через fetch + pushState для будь-якого відвідувача з JavaScript; "
         "без JS форма й посилання пагінації працюють звичайним GET. "
-        "Картки лотів - типографіка й метадані, без лівого accent-stripe.",
+        "Картки лотів - типографіка й метадані, без лівого accent-stripe "
+        "(рис. 6, 7).",
     )
     add_figure_if_exists(
         builder,
         SCREENSHOTS / "ris4_catalog_filters.png",
-        "Рис. 4 - Пошук «omega», категорія «Механіка», ціна 1000-50000",
+        "Рис. 6 - Фільтр каталогу: q=omega, категорія «Механіка», ціна 1000-50000, 1 лот",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris4b_catalog_grid.png",
+        "Рис. 7 - Повна сітка без фільтра: 8 лотів, шість карток на першій сторінці",
     )
 
     section_gap(builder)
@@ -164,12 +180,22 @@ docker compose up --build
         "У списку відгуків - позначка перевіреної покупки. Той самий rule "
         "діє в DRF ReviewSerializer / HasPurchasedProduct. Форми замовлення, "
         "обраного й відгуку відповідають JSON при AJAX (X-CSRFToken) і "
-        "звичайним POST без JavaScript.",
+        "звичайним POST без JavaScript (рис. 8-10).",
     )
     add_figure_if_exists(
         builder,
         SCREENSHOTS / "ris5_product_reviews.png",
-        "Рис. 5 - Політ «Штурманские»: специфікація, форма замовлення, відгук після покупки",
+        "Рис. 8 - Політ «Штурманские»: специфікація, залишок 2, форма замовлення й обране",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris5b_product_mid.png",
+        "Рис. 9 - Відгук buyer з позначкою перевіреної покупки та форма оновлення оцінки",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris5c_product_lower.png",
+        "Рис. 10 - Схожі лоти під відгуком: Восток Амфібія й Ракета «Коперник»",
     )
 
     section_gap(builder)
@@ -184,17 +210,22 @@ docker compose up --build
         "й окремим символом ₴, щоб довгі суми лишалися в один рядок. "
         "SVG-графік витрат за місяцями й бари за категоріями будуються на "
         "сервері без зовнішніх CDN. Розділ «Замовлення» і order detail "
-        "показують лише власні записи користувача.",
+        "показують лише власні записи користувача (рис. 11-13).",
     )
     add_figure_if_exists(
         builder,
         SCREENSHOTS / "ris6_dashboard_overview.png",
-        "Рис. 6 - Картки метрик, витрати за місяцями й частка категорій",
+        "Рис. 11 - Огляд кабінету: 4 замовлення, 41 000 ₴, SVG-графіки витрат і категорій",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris6b_dashboard_charts.png",
+        "Рис. 12 - Останнє замовлення №4 (очікує, 6 500 ₴) і стрічка audit-подій buyer",
     )
     add_figure_if_exists(
         builder,
         SCREENSHOTS / "ris7_dashboard_orders.png",
-        "Рис. 7 - Історія замовлень покупця з сумами в гривнях",
+        "Рис. 13 - Історія замовлень зі статусами очікує / оплачено / відправлено",
     )
 
     section_gap(builder)
@@ -209,12 +240,23 @@ docker compose up --build
         "звичайний buyer - 403): фільтри за користувачем, статусом і "
         "датами, пагінація request/audit-журналів, summary volume/avg ms. "
         "У Django admin логи - read-only. Структуровані рядки "
-        "django.request / accounts.request / accounts.audit йдуть у stdout.",
+        "django.request / accounts.request / accounts.audit йдуть у stdout "
+        "(рис. 14-16).",
     )
     add_figure_if_exists(
         builder,
         SCREENSHOTS / "ris8_staff_logs.png",
-        "Рис. 8 - HTTP-журнал, аудит-події й фільтри персоналу",
+        "Рис. 14 - Staff-моніторинг: картки volume/avg ms і фільтри за користувачем, статусом, датами",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris8b_staff_logs_mid.png",
+        "Рис. 15 - HTTP-журнал GET/POST зі статусами 200/302 і колонка audit-подій",
+    )
+    add_figure_if_exists(
+        builder,
+        SCREENSHOTS / "ris8c_staff_logs_lower.png",
+        "Рис. 16 - Пагінація HTTP-журналу (сторінка 1/6) і нижні рядки login/logout в аудиті",
     )
 
     section_gap(builder)
