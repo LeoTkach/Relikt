@@ -14,7 +14,7 @@ def main() -> None:
     shots: list[str] = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=True, channel="chrome")
         context = browser.new_context(
             viewport={"width": 1440, "height": 1100},
             device_scale_factor=2,
@@ -23,8 +23,8 @@ def main() -> None:
         page = context.new_page()
 
         def go(url: str) -> None:
-            page.goto(url, wait_until="domcontentloaded", timeout=20000)
-            page.wait_for_timeout(800)
+            page.goto(url, wait_until="networkidle", timeout=25000)
+            page.wait_for_timeout(600)
 
         def snap(name: str, *, full: bool = True) -> None:
             path = OUT / name
@@ -33,8 +33,6 @@ def main() -> None:
             print("saved", path.name, "->", page.url)
 
         def login(username: str, password: str) -> None:
-            # Establish CSRF cookie, then POST through request context so the
-            # browser context receives the sessionid regardless of form JS.
             go(f"{BASE}/accounts/login/")
             token = page.locator('input[name="csrfmiddlewaretoken"]').first.input_value()
             resp = context.request.post(
@@ -70,25 +68,25 @@ def main() -> None:
             )
             go(f"{BASE}/")
 
+        go(f"{BASE}/accounts/login/")
+        snap("ris1_login.png", full=False)
+
+        go(f"{BASE}/accounts/register/")
+        snap("ris2_register.png", full=False)
+
         go(f"{BASE}/")
-        snap("ris1_landing.png")
+        snap("ris3_landing.png")
 
         go(
             f"{BASE}/catalog/?q=omega&category=mehanika&sort=price_asc"
             "&price_min=1000&price_max=50000"
         )
-        snap("ris2_catalog_filters.png")
-
-        go(f"{BASE}/catalog/poljot-sturmanskie/")
-        snap("ris3_product_reviews.png")
-
-        go(f"{BASE}/accounts/login/")
-        snap("ris4_login.png", full=False)
-
-        go(f"{BASE}/accounts/register/")
-        snap("ris5_register.png", full=False)
+        snap("ris4_catalog_filters.png")
 
         login("buyer", "relikt123")
+        go(f"{BASE}/catalog/poljot-sturmanskie/")
+        snap("ris5_product_reviews.png")
+
         go(f"{BASE}/account/overview/")
         snap("ris6_dashboard_overview.png")
 
