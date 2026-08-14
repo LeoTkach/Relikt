@@ -28,7 +28,7 @@
     </ul>
     <div class="order-total">
       <span>Разом</span>
-      <strong class="price price-lg">{{ order.total }} ₴</strong>
+      <strong class="price price-lg">{{ order.total|uah_with_symbol }}</strong>
     </div>
   </article>
 {% endblock %}

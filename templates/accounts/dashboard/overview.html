@@ -63,11 +63,11 @@
                   height="{{ row.bar_height }}"
                   rx="2"
                 >
-                  <title>{{ row.label }}: {{ row.total }} ₴</title>
+                  <title>{{ row.label }}: {{ row.total|uah_with_symbol }}</title>
                 </rect>
               {% else %}
                 <rect class="chart-bar is-empty" x="{{ row.bar_x }}" y="116" width="36" height="4" rx="1">
-                  <title>{{ row.label }}: 0 ₴</title>
+                  <title>{{ row.label }}: {{ row.total|uah_with_symbol }}</title>
                 </rect>
               {% endif %}
               <text class="chart-label" x="{{ row.bar_x|add:18 }}" y="148" text-anchor="middle">{{ row.label }}</text>

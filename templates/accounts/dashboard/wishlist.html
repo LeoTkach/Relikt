@@ -1,4 +1,5 @@
 {% extends "accounts/dashboard/base.html" %}
+{% load relikt_fmt %}
 {% block title %}Обране — Relikt{% endblock %}
 {% block dash_content %}
   <header class="dash-header">
@@ -14,7 +15,7 @@
         <article class="lot">
           <p class="meta">{{ item.product.category.name }} · {{ item.product.brand }}</p>
           <h3><a href="{% url 'catalog-detail' item.product.slug %}">{{ item.product.name }}</a></h3>
-          <p class="price">{{ item.product.price }} ₴</p>
+          <p class="price">{{ item.product.price|uah_with_symbol }}</p>
           <form method="post" action="{% url 'catalog-wishlist' item.product.slug %}" data-wishlist-form>
             {% csrf_token %}
             <input type="hidden" name="next" value="{% url 'account-wishlist' %}">

@@ -19,7 +19,7 @@
               <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
               <span class="muted">{{ order.created_at|date:"d.m.Y H:i" }}</span>
             </div>
-            <p class="price data-row-price">{{ order.total }} ₴</p>
+            <p class="price data-row-price">{{ order.total|uah_with_symbol }}</p>
           </li>
         {% endfor %}
       </ul>
