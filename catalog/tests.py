@@ -2,86 +2,14 @@
 
 from decimal import Decimal
 
-from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
-from rest_framework_simplejwt.tokens import RefreshToken
 
-from catalog.models import Category, Product, WishlistItem
+from catalog.models import Product, WishlistItem
+from catalog.testdata import ShopFixturesMixin, jwt_for
 from orders.models import Order, OrderItem
 from reviews.models import Review
-
-User = get_user_model()
-
-
-class ShopFixturesMixin:
-    @classmethod
-    def setUpTestData(cls):
-        cls.cat_mech = Category.objects.create(
-            name="Механіка", slug="mehanika", description="mech"
-        )
-        cls.cat_quartz = Category.objects.create(
-            name="Кварц", slug="kvarc", description="quartz"
-        )
-        cls.buyer = User.objects.create_user(
-            username="buyer_t", password="relikt123", email="buyer_t@test.local"
-        )
-        cls.other = User.objects.create_user(
-            username="other_t", password="relikt123", email="other_t@test.local"
-        )
-        cls.staff = User.objects.create_user(
-            username="staff_t",
-            password="relikt123",
-            email="staff_t@test.local",
-            is_staff=True,
-        )
-        cls.bought = Product.objects.create(
-            category=cls.cat_mech,
-            name="Omega Test",
-            slug="omega-test",
-            brand="Omega",
-            year=1962,
-            description="bought lot",
-            price=Decimal("1000.00"),
-            stock=5,
-            is_active=True,
-        )
-        cls.unbought = Product.objects.create(
-            category=cls.cat_quartz,
-            name="Tissot Test",
-            slug="tissot-test",
-            brand="Tissot",
-            year=1980,
-            description="never bought",
-            price=Decimal("500.00"),
-            stock=3,
-            is_active=True,
-        )
-        cls.extra = Product.objects.create(
-            category=cls.cat_mech,
-            name="Seiko Test",
-            slug="seiko-test",
-            brand="Seiko",
-            year=1978,
-            description="filter filler",
-            price=Decimal("2500.00"),
-            stock=2,
-            is_active=True,
-        )
-        order = Order.objects.create(
-            user=cls.buyer,
-            status=Order.Status.PAID,
-            note="test-purchase",
-            total=cls.bought.price,
-        )
-        OrderItem.objects.create(
-            order=order,
-            product=cls.bought,
-            quantity=1,
-            unit_price=cls.bought.price,
-        )
-        cls.buyer_order = order
 
 
 class ReviewGateTests(ShopFixturesMixin, TestCase):
@@ -191,7 +119,7 @@ class ReviewAPIGateTests(ShopFixturesMixin, TestCase):
         self.api = APIClient()
 
     def _jwt(self, user):
-        return str(RefreshToken.for_user(user).access_token)
+        return jwt_for(user)
 
     def test_api_create_requires_purchase_session(self):
         self.api.force_authenticate(user=self.buyer)

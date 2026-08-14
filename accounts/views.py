@@ -348,7 +348,11 @@ def account_reviews(request):
         .order_by("-created_at")
     )
     ctx = _dashboard_context(request, "account-reviews")
-    ctx["reviews"] = reviews
+    # Same row shape as the product page, so the verified badge stays truthful.
+    ctx["reviews"] = [
+        {"obj": review, "verified": user_has_purchased(request.user, review.product)}
+        for review in reviews
+    ]
     if request.method == "POST":
         review_id = request.POST.get("review_id")
         review = get_object_or_404(Review, pk=review_id, user=request.user)
