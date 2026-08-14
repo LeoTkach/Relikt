@@ -82,3 +82,7 @@ class OrderItem(models.Model):
 
     def __str__(self) -> str:
         return f"{self.product} × {self.quantity}"
+
+    @property
+    def line_total(self):
+        return self.unit_price * self.quantity

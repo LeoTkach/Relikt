@@ -45,8 +45,10 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         items_data = validated_data.pop("items")
-        user = self.context["request"].user
-        order = Order.objects.create(user=user, **validated_data)
+        # ``perform_create`` already passes the caller through ``save(user=...)``;
+        # only fall back to the request when the serializer is used directly.
+        validated_data.setdefault("user", self.context["request"].user)
+        order = Order.objects.create(**validated_data)
         total = Decimal("0")
         for item in items_data:
             product: Product = item["product"]

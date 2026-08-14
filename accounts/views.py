@@ -35,6 +35,7 @@ from rest_framework.views import APIView
 from catalog.forms import ReviewForm
 from catalog.models import WishlistItem
 from catalog.purchases import user_has_purchased
+from catalog.templatetags.relikt_fmt import uah
 from orders.models import Order, OrderItem
 from reviews.models import Review
 
