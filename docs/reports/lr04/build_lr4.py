@@ -366,12 +366,6 @@ User ||--o{ AuditEvent""",
         "піднімає web і базу однією командою. Код: "
         "https://github.com/LeoTkach/Relikt.",
     )
-    p(
-        builder,
-        "Окремо лишаються ЛР 1-3 (Django-блог, UrbanChronicle, Android). "
-        "Далі логічний крок - оплата й доставка, якщо зʼявиться спільний "
-        "серверний контур, а не ще один CRUD.",
-    )
 
     path = builder.save(OUT_DOCX)
     print(f"Saved: {path}")
